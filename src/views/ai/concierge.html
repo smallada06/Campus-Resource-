@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}AI Resource Concierge{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Header Section -->
+    <div class="canvas-header-section">
+        <div class="container">
+                <div class="canvas-page-header">
+                <h1 class="canvas-page-title">
+                    <i class="fas fa-robot"></i>
+                    AI Resource Concierge
+                </h1>
+                <p class="canvas-page-subtitle">
+                    Your intelligent assistant for finding and booking campus resources
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Interface -->
+    <div class="canvas-main-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="canvas-card">
+                        <div class="canvas-card-header">
+                            <h3 class="canvas-card-title">
+                                {% from '_icons.html' import chat_icon %}
+                                {{ chat_icon('icon-inline') }}
+                                Chat with AI Assistant
+                            </h3>
+                        </div>
+                        <div class="canvas-card-body">
+                            <!-- Chat Messages Area -->
+                            <div id="chat-messages" class="chat-messages-container">
+                                <div class="chat-message ai-message">
+                                    <div class="message-avatar">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div class="message-content">
+                                        <p>Hello! I'm your AI Resource Concierge. I can help you:</p>
+                                        <ul>
+                                            <li>Find available rooms and equipment</li>
+                                            <li>Check booking schedules</li>
+                                            <li>Get recommendations based on your needs</li>
+                                            <li>Answer questions about campus resources</li>
+                                        </ul>
+                                        <p>What can I help you with today?</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chat Input -->
+                            <div class="chat-input-container">
+                                <div class="input-group">
+                                    <input type="text" 
+                                           id="chat-input" 
+                                           class="form-control" 
+                                           placeholder="Ask me about campus resources..."
+                                           autocomplete="off">
+                                    <button class="btn btn-iu-crimson" 
+                                            type="button" 
+                                            id="send-button">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Send
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Action Buttons -->
+                            <div class="quick-actions mt-3">
+                                <h5>Quick Actions:</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-outline-iu-crimson quick-action-btn" 
+                                            data-message="Show me available study rooms">
+                                        <i class="fas fa-book"></i> Study Rooms
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-iu-crimson quick-action-btn" 
+                                            data-message="Find conference rooms for today">
+                                        <i class="fas fa-users"></i> Conference Rooms
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-iu-crimson quick-action-btn" 
+                                            data-message="Show equipment I can borrow">
+                                        <i class="fas fa-laptop"></i> Equipment
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-iu-crimson quick-action-btn" 
+                                            data-message="What are my upcoming bookings?">
+                                        <i class="fas fa-calendar"></i> My Bookings
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Styles -->
+<style>
+.chat-messages-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fefcf7;
+    margin-bottom: 20px;
+}
+
+.chat-message {
+    display: flex;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease-out;
+}
+
+.chat-message.user-message {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 10px;
+    flex-shrink: 0;
+}
+
+.ai-message .message-avatar {
+    background-color: #990000;
+    color: white;
+}
+
+.user-message .message-avatar {
+    background-color: #007bff;
+    color: white;
+}
+
+.message-content {
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    max-width: 70%;
+}
+
+.user-message .message-content {
+    background-color: #e3f2fd;
+}
+
+.chat-input-container {
+    border-top: 1px solid #e1e1e1;
+    padding-top: 20px;
+}
+
+.quick-actions {
+    border-top: 1px solid #e1e1e1;
+    padding-top: 15px;
+}
+
+.quick-action-btn {
+    margin: 2px;
+}
+
+.typing-indicator {
+    display: none;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 3px;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #999;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounce {
+    0%, 80%, 100% {
+        transform: scale(0);
+    }
+    40% {
+        transform: scale(1);
+    }
+}
+
+.btn-outline-iu-crimson {
+    color: #990000;
+    border-color: #990000;
+}
+
+.btn-outline-iu-crimson:hover {
+    background-color: #990000;
+    border-color: #990000;
+    color: white;
+}
+</style>
+
+<!-- Chat JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatInput = document.getElementById('chat-input');
+    const sendButton = document.getElementById('send-button');
+    const chatMessages = document.getElementById('chat-messages');
+    const quickActionButtons = document.querySelectorAll('.quick-action-btn');
+
+    // Send message function
+    function sendMessage(message) {
+        if (!message.trim()) return;
+
+        // Add user message to chat
+        addMessage(message, 'user');
+        
+        // Clear input
+        chatInput.value = '';
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Create timeout promise
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('timeout')), 10000)
+        );
+
+        // Send to AI with timeout
+        Promise.race([
+            fetch('/ai/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || ''
+                },
+                body: JSON.stringify({ message: message })
+            }),
+            timeoutPromise
+        ])
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            hideTypingIndicator();
+            addMessage(data.message || 'Sorry, I received an empty response.', 'ai');
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            console.error('Error:', error);
+            if (error.message === 'timeout') {
+                addMessage('Sorry, I\'m taking too long to respond. Please try again.', 'ai');
+            } else {
+                addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+            }
+        });
+    }
+
+    // Add message to chat
+    function addMessage(message, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${sender}-message`;
+        
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'message-avatar';
+        avatarDiv.innerHTML = sender === 'ai' ? '<i class="fas fa-robot"></i>' : '<i class="fas fa-user"></i>';
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = message.replace(/\n/g, '<br>');
+        
+        messageDiv.appendChild(avatarDiv);
+        messageDiv.appendChild(contentDiv);
+        
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Typing indicator
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chat-message ai-message typing-indicator';
+        typingDiv.id = 'typing-indicator';
+        typingDiv.innerHTML = `
+            <div class="message-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-content">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(typingDiv);
+        typingDiv.style.display = 'flex';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+
+    // Event listeners
+    sendButton.addEventListener('click', () => sendMessage(chatInput.value));
+    
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage(chatInput.value);
+        }
+    });
+
+    // Quick action buttons
+    quickActionButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const message = button.getAttribute('data-message');
+            sendMessage(message);
+        });
+    });
+
+    // Focus on input
+    chatInput.focus();
+});
+</script>
+{% endblock %}

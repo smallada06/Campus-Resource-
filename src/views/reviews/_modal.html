@@ -1,0 +1,45 @@
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Write a review for {{ resource.title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-8">
+            <div id="modal-reviews-list">
+              {% if reviews %}
+                {% for rev in reviews %}
+                  {% include 'reviews/_review_item.html' %}
+                {% endfor %}
+              {% else %}
+                <p class="text-muted">No reviews yet.</p>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-4">
+            {% if existing_review %}
+              <div class="alert alert-info">You have already submitted a review for this resource.</div>
+            {% else %}
+              <form id="review-modal-form" method="post" action="{{ url_for('reviews.modal_submit', resource_id=resource.resource_id) }}">
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                  {{ form.rating.label(class_='form-label') }}
+                  {{ form.rating(class_='form-select') }}
+                </div>
+                <div class="mb-3">
+                  {{ form.comment.label(class_='form-label') }}
+                  {{ form.comment(class_='form-control') }}
+                </div>
+                <div class="d-grid">
+                  <button class="btn btn-primary" type="submit">Submit Review</button>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

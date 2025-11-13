@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Schedule Class{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+  <div class="card">
+    <div class="card-body">
+      <h4>Schedule Class</h4>
+      <form method="post" id="schedule-class-form">
+        {{ form.hidden_tag() }}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for cat, msg in messages %}
+              <div class="alert alert-{{ 'success' if cat=='success' else ('danger' if cat=='error' else cat) }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <div class="mb-3">
+          {{ form.class_name.label }}
+          {{ form.class_name(class='form-select', id='class_name') }}
+          {% if form.class_name.errors %}
+            <div class="text-danger small">{{ form.class_name.errors[0] }}</div>
+          {% endif %}
+        </div>
+        <div class="mb-3">
+          {{ form.resource_id.label }}
+          {{ form.resource_id(class='form-select', id='resource_id') }}
+        </div>
+        <div class="mb-3 row">
+          <div class="col">
+            {{ form.start_time.label }}
+            {{ form.start_time(class='form-control', id='start_time') }}
+          </div>
+          <div class="col">
+            {{ form.end_time.label }}
+            {{ form.end_time(class='form-control', id='end_time') }}
+          </div>
+        </div>
+        <div class="mb-3">
+          {{ form.recurrence.label }}
+          {{ form.recurrence(class='form-select', id='recurrence') }}
+          {% if form.recurrence.errors %}
+            <div class="text-danger small">{{ form.recurrence.errors[0] }}</div>
+          {% endif %}
+        </div>
+        <div class="mb-3 row">
+          <div class="col">
+            {{ form.recurrence_end_date.label }}
+            {{ form.recurrence_end_date(class='form-control', id='recurrence_end_date') }}
+          </div>
+          <div class="col">
+            {{ form.recurrence_count.label }}
+            {{ form.recurrence_count(class='form-control', id='recurrence_count') }}
+          </div>
+        </div>
+        <div class="mb-3">
+          {{ form.notes.label }}
+          {{ form.notes(class='form-control', id='notes') }}
+          {% if form.notes.errors %}
+            <div class="text-danger small">{{ form.notes.errors[0] }}</div>
+          {% endif %}
+        </div>
+        <div class="mb-3">
+          {{ form.submit(class='btn btn-primary', id='submit-btn', type='submit') }}
+          <button type="button" class="btn btn-secondary" id="preview-btn">Preview Occurrences</button>
+        </div>
+      {% if conflict_details %}
+        <p class="card-text">Some requested occurrences conflict with existing bookings. Details:</p>
+        <ul>
+          {% for d in conflict_details %}
+            <li>
+              Occurrence: {{ d.occurrence_start.strftime('%Y-%m-%d %H:%M') }} — {{ d.occurrence_end.strftime('%Y-%m-%d %H:%M') }} ({{ d.resource_title }})
+              <ul>
+                {% for c in d.conflicts %}
+                  <li>Booking #{{ c.booking_id }} by {{ c.requester }}: {{ c.start.strftime('%Y-%m-%d %H:%M') }} — {{ c.end.strftime('%Y-%m-%d %H:%M') }}</li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <!-- Confirmation Modal -->
+      <div class="modal fade" id="occurrenceModal" tabindex="-1" role="dialog" aria-labelledby="occurrenceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="occurrenceModalLabel">Confirm occurrences</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>The following occurrences will be created. Please confirm.</p>
+              <ul id="occurrence-list"></ul>
+              <div id="modal-conflict-warning" class="alert alert-warning d-none"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-primary" id="confirm-submit">Create bookings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+          <script>
+          // Client-side recurrence preview / confirmation (stable modal flow)
+          (function(){
+            function parseDatetimeLocal(val){ if(!val) return null; return new Date(val); }
+            function formatDt(d){ if(!d) return ''; const pad = n => n.toString().padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+            function buildOccurrences(){
+              const start = parseDatetimeLocal(document.getElementById('start_time').value);
+              const end = parseDatetimeLocal(document.getElementById('end_time').value);
+              const rec = document.getElementById('recurrence').value;
+              const endDateStr = document.getElementById('recurrence_end_date').value;
+              const count = parseInt(document.getElementById('recurrence_count').value) || 0;
+              const occurrences = [];
+              if(!start || !end) return occurrences;
+              if(rec === 'none'){ occurrences.push({s:start,e:end}); return occurrences; }
+              let curS = new Date(start.getTime());
+              let curE = new Date(end.getTime());
+              if(endDateStr){
+                const endBy = new Date(endDateStr + 'T23:59:59');
+                while(curS <= endBy){ occurrences.push({s:new Date(curS), e:new Date(curE)}); if(rec === 'daily'){ curS.setDate(curS.getDate()+1); curE.setDate(curE.getDate()+1); } else if(rec === 'weekly'){ curS.setDate(curS.getDate()+7); curE.setDate(curE.getDate()+7); } else { curS.setDate(curS.getDate()+30); curE.setDate(curE.getDate()+30); } }
+              } else {
+                const useCount = count || 1;
+                for(let i=0;i<useCount;i++){ occurrences.push({s:new Date(curS), e:new Date(curE)}); if(rec === 'daily'){ curS.setDate(curS.getDate()+1); curE.setDate(curE.getDate()+1); } else if(rec === 'weekly'){ curS.setDate(curS.getDate()+7); curE.setDate(curE.getDate()+7); } else { curS.setDate(curS.getDate()+30); curE.setDate(curE.getDate()+30); } }
+              }
+              return occurrences;
+            }
+
+            // Initialize modal once and reuse to avoid reflow/flicker
+                var occModalEl = document.getElementById('occurrenceModal');
+                var occModal = null;
+                try{ occModal = new bootstrap.Modal(occModalEl, {backdrop: true, keyboard: true}); }catch(e){ occModal = null; console && console.warn && console.warn('Bootstrap modal init failed', e); }
+
+                // Helper to safely show modal or fallback
+                function safeShowModal(){
+                  try{
+                    if(occModal){ occModal.show(); return true; }
+                    var el = document.getElementById('occurrenceModal'); if(el){ el.style.display = 'block'; return true; }
+                  }catch(err){ console && console.error && console.error('Error showing modal', err); }
+                  return false;
+                }
+
+                // Preview button
+                try{
+                  document.getElementById('preview-btn').addEventListener('click', function(){
+                    try{
+                      const listEl = document.getElementById('occurrence-list'); listEl.innerHTML = '';
+                      const occ = buildOccurrences();
+                      if(occ.length === 0){ listEl.innerHTML = '<li class="text-muted">No occurrences could be generated — check start/end fields.</li>'; }
+                      else { occ.forEach(function(o, idx){ const li = document.createElement('li'); li.textContent = `${idx+1}. ${formatDt(o.s)} — ${formatDt(o.e)}`; listEl.appendChild(li); }); }
+                      if(!safeShowModal()){ /* fallback submit if modal fails */ var f = document.getElementById('schedule-class-form'); f && f.submit(); }
+                    }catch(err){ console && console.error && console.error('Preview handler error', err); var f = document.getElementById('schedule-class-form'); f && f.submit(); }
+                  });
+                }catch(e){ console && console.error && console.error('Preview button bind failed', e); }
+
+                // Confirm in modal: hide modal then submit form
+                try{
+                  document.getElementById('confirm-submit').addEventListener('click', function(){
+                    try{
+                      this.disabled = true;
+                      var formEl = document.getElementById('schedule-class-form');
+                      if(occModal){ occModal.hide(); }
+                      setTimeout(function(){ formEl && formEl.submit(); }, 150);
+                    }catch(err){ console && console.error && console.error('Confirm handler error', err); var f = document.getElementById('schedule-class-form'); f && f.submit(); }
+                  });
+                }catch(e){ console && console.error && console.error('Confirm button bind failed', e); }
+
+                // Do not intercept the main form submit — keep default behavior so the form
+                // will POST even if the modal or JS fails. Users can use the "Preview Occurrences"
+                // button to view the modal before submitting.
+          })();
+          </script>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

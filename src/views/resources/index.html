@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Resources - Campus Resource Hub{% endblock %}
+
+{% block page_title %}Campus Resources{% endblock %}
+
+{% block content %}
+<div class="resources-container">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2 text-crimson">IU Campus Resources</h2>
+            <p class="text-muted mb-0">Discover and book available Indiana University campus resources</p>
+        </div>
+        {% if current_user.is_authenticated %}
+            {% if current_user.is_admin() %}
+                <a href="{{ url_for('resources.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Add Resource
+                </a>
+            {% elif current_user.is_staff() %}
+                <a href="{{ url_for('bookings.schedule_class') }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus me-1"></i> Schedule Class
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Search and Filters Card -->
+    <div class="card border-0 mb-4" style="background-color: var(--canvas-bg-primary);">
+        <div class="card-header border-0" style="background-color: var(--canvas-bg-secondary);">
+            <h5 class="mb-0" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-funnel me-2"></i>Search & Filter
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label" style="color: var(--canvas-text-primary);">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="background-color: var(--canvas-bg-tertiary); border-color: var(--canvas-border);">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control" 
+                               id="search"
+                               name="q" 
+                               placeholder="Search resources..."
+                               value="{{ search_query }}"
+                               style="border-color: var(--canvas-border);">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label for="category" class="form-label" style="color: var(--canvas-text-primary);">Category</label>
+                    <select class="form-select" id="category" name="category" style="border-color: var(--canvas-border);">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.value }}" 
+                                    {% if category_filter == category.value %}selected{% endif %}>
+                                {{ category.value.replace('_', ' ').title() }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="location" class="form-label" style="color: var(--canvas-text-primary);">Location</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="location"
+                           name="location" 
+                           placeholder="Building, room..."
+                           value="{{ location_filter }}"
+                           style="border-color: var(--canvas-border);">
+                </div>
+                <div class="col-md-2">
+                    <label for="capacity" class="form-label" style="color: var(--canvas-text-primary);">Min Capacity</label>
+                    <input type="number" 
+                           class="form-control" 
+                           id="capacity"
+                           name="min_capacity" 
+                           min="1"
+                           value="{{ min_capacity }}"
+                           style="border-color: var(--canvas-border);">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-fill">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                        <a href="{{ url_for('resources.index') }}" class="btn btn-outline-secondary" title="Clear filters">
+                            <i class="bi bi-x-circle"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Summary -->
+    {% if search_query or category_filter or location_filter %}
+    <div class="alert alert-info border-0 mb-4" style="background-color: var(--canvas-info); border-left: 4px solid var(--canvas-accent) !important;">
+        <i class="bi bi-info-circle me-2"></i>
+        Found <strong>{{ pagination.total }}</strong> resource(s)
+        {% if search_query %} matching "<em>{{ search_query }}</em>"{% endif %}
+        {% if category_filter %} in <strong>{{ category_filter.replace('_', ' ').title() }}</strong>{% endif %}
+        {% if location_filter %} at "<em>{{ location_filter }}</em>"{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Resources Grid -->
+    {% if resources %}
+        <div class="row g-4">
+            {% for resource in resources %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card border-0 h-100 resource-card card-cream">
+                    <!-- Card Header with Category and Rating -->
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center" 
+                         style="background-color: var(--canvas-bg-tertiary);">
+                        <span class="badge badge-crimson">
+                            {{ resource.category.value.replace('_', ' ').title() }}
+                        </span>
+                        {% if resource.get_average_rating() > 0 %}
+                        <div class="text-warning">
+                            <a href="{{ url_for('reviews.create', resource_id=resource.resource_id) }}" class="text-warning text-decoration-none" title="Write a review">
+                            {% for i in range(5) %}
+                                {% if i < resource.get_average_rating() %}
+                                    <i class="bi bi-star-fill small"></i>
+                                {% else %}
+                                    <i class="bi bi-star small"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <small class="text-muted ms-1">({{ resource.get_total_reviews() }})</small>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <h5 class="card-title mb-2" style="color: var(--canvas-text-primary);">
+                            {{ resource.title }}
+                        </h5>
+                        <p class="card-text text-muted mb-3">
+                            {{ resource.description[:100] }}{% if resource.description|length > 100 %}...{% endif %}
+                        </p>
+                        
+                        <!-- Resource Details Grid -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-geo-alt me-2 text-crimson"></i>
+                                    <small>{{ resource.location }}</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-people me-2" style="color: var(--canvas-success);"></i>
+                                    <small>{{ resource.capacity }} people</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                {% if resource.price_per_hour > 0 %}
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-currency-dollar me-2 text-warning"></i>
+                                    <small>${{ "%.2f"|format(resource.price_per_hour) }}/hr</small>
+                                </div>
+                                {% else %}
+                                <div class="d-flex align-items-center text-success">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    <small>Free</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% if resource.requires_approval %}
+                            <div class="col-12">
+                                <div class="d-flex align-items-center text-warning">
+                                    <i class="bi bi-shield-check me-2"></i>
+                                    <small>Approval Required</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Tags -->
+                        {% if resource.get_tags_list() %}
+                        <div class="mb-3">
+                            {% for tag in resource.get_tags_list()[:3] %}
+                                <span class="badge me-1" style="background-color: var(--canvas-bg-tertiary); color: var(--canvas-text-secondary);">
+                                    {{ tag }}
+                                </span>
+                            {% endfor %}
+                            {% if resource.get_tags_list()|length > 3 %}
+                                <span class="badge" style="background-color: var(--canvas-bg-tertiary); color: var(--canvas-text-secondary);">
+                                    +{{ resource.get_tags_list()|length - 3 }} more
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Footer -->
+                    <div class="card-footer border-0" style="background-color: transparent;">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}" 
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i> View Details
+                            </a>
+                            {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('bookings.create', resource_id=resource.resource_id) }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-calendar-plus me-1"></i> Book Now
+                                </a>
+                                <a href="{{ url_for('reviews.create', resource_id=resource.resource_id) }}" 
+                                   class="btn btn-outline-warning btn-sm" title="Rate or write a review">
+                                    <i class="bi bi-star me-1"></i> Rate / Write review
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Login to Book
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- No Resources Found -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+            </div>
+            <h3 class="mb-3" style="color: var(--canvas-text-primary);">No resources found</h3>
+            <p class="text-muted mb-4">
+                {% if search_query or category_filter or location_filter %}
+                    Try adjusting your search criteria or 
+                    <a href="{{ url_for('resources.index') }}" class="text-decoration-none">browse all resources</a>.
+                {% else %}
+                    No resources are currently available.
+                {% endif %}
+            </p>
+            {% if current_user.is_authenticated and current_user.is_staff() %}
+                <a href="{{ url_for('resources.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Add the First Resource
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="mt-5">
+        <nav aria-label="Resources pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" 
+                       href="{% if pagination.has_prev %}{{ url_for('resources.index', page=pagination.prev_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}{% else %}#{% endif %}"
+                       style="border-color: var(--canvas-border);">
+                        <i class="bi bi-chevron-left me-1"></i> Previous
+                    </a>
+                </li>
+                
+                {% for page_num in range(1, pagination.pages + 1) %}
+                    {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link" style="background-color: var(--canvas-accent); border-color: var(--canvas-accent);">
+                                {{ page_num }}
+                            </span>
+                        </li>
+                    {% elif page_num <= 3 or page_num > pagination.pages - 3 or (page_num >= pagination.page - 1 and page_num <= pagination.page + 1) %}
+                        <li class="page-item">
+                            <a class="page-link" 
+                               href="{{ url_for('resources.index', page=page_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}"
+                               style="border-color: var(--canvas-border);">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% elif page_num == 4 or page_num == pagination.pages - 3 %}
+                        <li class="page-item disabled">
+                            <span class="page-link" style="border-color: var(--canvas-border);">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" 
+                       href="{% if pagination.has_next %}{{ url_for('resources.index', page=pagination.next_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}{% else %}#{% endif %}"
+                       style="border-color: var(--canvas-border);">
+                        Next <i class="bi bi-chevron-right ms-1"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.resources-container {
+    max-width: 1200px;
+}
+
+.resource-card {
+    box-shadow: var(--canvas-shadow-sm);
+    transition: var(--canvas-transition-base);
+    border-radius: var(--canvas-border-radius) !important;
+}
+
+.resource-card:hover {
+    box-shadow: var(--canvas-shadow);
+    transform: translateY(-2px);
+}
+
+.card-header {
+    border-radius: var(--canvas-border-radius) var(--canvas-border-radius) 0 0 !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--canvas-accent);
+    box-shadow: 0 0 0 0.2rem rgba(3, 116, 181, 0.25);
+}
+
+.input-group-text {
+    color: var(--canvas-text-secondary);
+}
+
+.pagination .page-link {
+    color: var(--canvas-text-primary);
+}
+
+.pagination .page-link:hover {
+    color: var(--canvas-accent);
+    background-color: var(--canvas-bg-tertiary);
+    border-color: var(--canvas-accent);
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .card {
+    background-color: var(--canvas-bg-secondary) !important;
+}
+
+[data-theme="dark"] .card-header {
+    background-color: var(--canvas-bg-tertiary) !important;
+}
+
+[data-theme="dark"] .form-control, 
+[data-theme="dark"] .form-select {
+    background-color: var(--canvas-bg-secondary);
+    border-color: var(--canvas-border);
+    color: var(--canvas-text-primary);
+}
+
+[data-theme="dark"] .input-group-text {
+    background-color: var(--canvas-bg-tertiary);
+    border-color: var(--canvas-border);
+    color: var(--canvas-text-secondary);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhanced hover effects for resource cards
+    const resourceCards = document.querySelectorAll('.resource-card');
+    resourceCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Auto-submit form on category change (optional)
+    const categorySelect = document.getElementById('category');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            // Uncomment to enable auto-submit on category change
+            // this.form.submit();
+        });
+    }
+    
+    // Clear search form
+    const clearButton = document.querySelector('a[href*="resources.index"]');
+    if (clearButton && clearButton.querySelector('.bi-x-circle')) {
+        clearButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('search').value = '';
+            document.getElementById('category').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('capacity').value = '';
+            this.closest('form').submit();
+        });
+    }
+});
+</script>
+{% endblock %}

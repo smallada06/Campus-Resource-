@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-reports">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-graph-up text-warning"></i>
+                {{ title }}
+            </h2>
+            <p class="text-muted mb-0">System analytics and usage reports</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Report Period -->
+    <div class="alert alert-info border-0 mb-4">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <div>
+                <strong>Report Period:</strong> 
+                {{ reports.period_start.strftime('%B %d, %Y') }} - {{ reports.period_end.strftime('%B %d, %Y') }}
+                <small class="text-muted">(Last 30 days)</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Grid -->
+    <div class="row g-4">
+        <!-- Popular Resources -->
+        <div class="col-lg-6">
+            <div class="card border-0 h-100">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-star text-warning"></i>
+                        Most Popular Resources
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if reports.popular_resources %}
+                    <div class="list-group list-group-flush">
+                        {% for resource in reports.popular_resources %}
+                        <div class="list-group-item border-0 px-0 py-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="flex-grow-1">
+                                    <div class="fw-medium">{{ resource.title }}</div>
+                                    <small class="text-muted">{{ resource.location }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-primary">{{ resource.booking_count or 0 }}</div>
+                                    <small class="text-muted">bookings</small>
+                                </div>
+                            </div>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     style="width: {{ (resource.booking_count or 0) / (reports.popular_resources[0].booking_count or 1) * 100 }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-down text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">No booking data available for this period.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Trends -->
+        <div class="col-lg-6">
+            <div class="card border-0 h-100">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-graph-up text-success"></i>
+                        Booking Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if reports.booking_trends %}
+                    <div class="row text-center mb-4">
+                        <div class="col-4">
+                            <h3 class="h4 text-success mb-1">{{ reports.booking_trends.total_bookings or 0 }}</h3>
+                            <p class="small text-muted mb-0">Total</p>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="h4 text-warning mb-1">{{ reports.booking_trends.pending_bookings or 0 }}</h3>
+                            <p class="small text-muted mb-0">Pending</p>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="h4 text-info mb-1">{{ reports.booking_trends.approved_bookings or 0 }}</h3>
+                            <p class="small text-muted mb-0">Approved</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Daily Trend Chart Placeholder -->
+                    <div class="text-center py-3">
+                        <div class="bg-light rounded p-4">
+                            <i class="bi bi-bar-chart text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2 mb-0">Booking trend chart</p>
+                            <small class="text-muted">Chart visualization would go here</small>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-graph-down text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">No trend data available.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- User Activity -->
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-people text-info"></i>
+                        User Activity Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if reports.user_activity %}
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h3 class="h4 text-primary mb-1">{{ reports.user_activity.total_users or 0 }}</h3>
+                                <p class="small text-muted mb-0">Total Users</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h3 class="h4 text-success mb-1">{{ reports.user_activity.active_users or 0 }}</h3>
+                                <p class="small text-muted mb-0">Active Users</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h3 class="h4 text-warning mb-1">{{ reports.user_activity.new_users or 0 }}</h3>
+                                <p class="small text-muted mb-0">New Users</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <h3 class="h4 text-info mb-1">{{ reports.user_activity.avg_bookings_per_user or 0 }}</h3>
+                            <p class="small text-muted mb-0">Avg Bookings/User</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">No user activity data available.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-shield-check text-success"></i>
+                        System Health & Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Resource Utilization -->
+                        <div class="col-md-6">
+                            <div class="card bg-light border-0 h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted text-uppercase small mb-3">Resource Utilization</h6>
+                                    <div class="progress mb-3" style="height: 10px;">
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: 75%"></div>
+                                    </div>
+                                    <p class="h5 mb-1">75%</p>
+                                    <small class="text-muted">Average utilization rate</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Booking Success Rate -->
+                        <div class="col-md-6">
+                            <div class="card bg-light border-0 h-100">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted text-uppercase small mb-3">Booking Approval Rate</h6>
+                                    <div class="progress mb-3" style="height: 10px;">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 85%"></div>
+                                    </div>
+                                    <p class="h5 mb-1">85%</p>
+                                    <small class="text-muted">Bookings approved</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="card border-0 mt-4">
+        <div class="card-body">
+            <h6 class="text-muted text-uppercase small mb-3">Export Options</h6>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary" disabled>
+                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                </button>
+                <button type="button" class="btn btn-outline-success" disabled>
+                    <i class="bi bi-file-earmark-excel"></i> Export Excel
+                </button>
+                <button type="button" class="btn btn-outline-info" disabled>
+                    <i class="bi bi-file-earmark-text"></i> Export CSV
+                </button>
+            </div>
+            <small class="text-muted d-block mt-2">Export functionality coming soon...</small>
+        </div>
+    </div>
+</div>
+
+<style>
+.progress {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: var(--canvas-text-primary);
+}
+
+.border-end {
+    border-right: 1px solid var(--bs-border-color) !important;
+}
+
+@media (max-width: 767.98px) {
+    .border-end {
+        border-right: none !important;
+        border-bottom: 1px solid var(--bs-border-color) !important;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}

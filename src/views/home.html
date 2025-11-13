@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Campus Resource Hub{% endblock %}
+
+{% block page_title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Welcome to IU Campus Resource Hub</h1>
+                <p class="lead mb-4">
+                    Discover, book, and manage Indiana University campus resources with ease. 
+                    From classrooms to equipment, find what you need when you need it.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('resources.index') }}" class="btn btn-light btn-lg">
+                        <i class="bi bi-search me-1"></i> Browse Resources
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-person-plus"></i> Get Started
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <!-- Removed hero-image for cleaner look -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Quick Search -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="card-title text-center mb-4">Find Resources Quickly</h3>
+                    <form action="{{ url_for('resources.index') }}" method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   name="q" 
+                                   placeholder="Search resources..."
+                                   value="{{ request.args.get('q', '') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select form-select-lg" name="category">
+                                <option value="">All Categories</option>
+                                {% if resource_categories %}
+                                    {% for category in resource_categories %}
+                                        <option value="{{ category.value }}">{{ category.value.replace('_', ' ').title() }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Why Choose Campus Resource Hub?</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="feature-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-calendar-check fs-2"></i>
+                </div>
+                <h4>Easy Booking</h4>
+                <p class="text-muted">
+                    Book resources with just a few clicks. Check availability in real-time and get instant confirmations.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-shield-check fs-2"></i>
+                </div>
+                <h4>Secure & Reliable</h4>
+                <p class="text-muted">
+                    Your data is protected with enterprise-grade security. Reliable booking system with conflict detection.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="feature-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-robot fs-2"></i>
+                </div>
+                <h4>AI-Powered</h4>
+                <p class="text-muted">
+                    Get smart recommendations and use our AI assistant to find the perfect resources for your needs.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Resources -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Popular Resources</h3>
+                <a href="{{ url_for('resources.index') }}" class="btn btn-outline-primary">
+                    View All Resources
+                </a>
+            </div>
+        </div>
+        
+        <!-- TODO: Display actual popular resources from database -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary">Classroom</span>
+                        <div class="text-warning">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title">Conference Room A-101</h5>
+                    <p class="card-text text-muted">
+                        Modern conference room with AV equipment, perfect for meetings and presentations.
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-people"></i> Capacity: 20
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt"></i> Building A
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-success">Equipment</span>
+                        <div class="text-warning">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title">Projector Cart</h5>
+                    <p class="card-text text-muted">
+                        Mobile projector with screen and all necessary cables. Perfect for presentations.
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-currency-dollar"></i> Free
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt"></i> Equipment Center
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-warning">Laboratory</span>
+                        <div class="text-warning">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title">Computer Lab 3</h5>
+                    <p class="card-text text-muted">
+                        State-of-the-art computer lab with 30 workstations and latest software.
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-people"></i> Capacity: 30
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-geo-alt"></i> Tech Building
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    {% if current_user.is_authenticated %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="text-center mb-4">Your Quick Stats</h3>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <h4 class="card-title">0</h4>
+                    <p class="card-text">Active Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h4 class="card-title">0</h4>
+                    <p class="card-text">Completed Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h4 class="card-title">0</h4>
+                    <p class="card-text">Favorite Resources</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <h4 class="card-title">0</h4>
+                    <p class="card-text">Reviews Written</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Call to Action -->
+    <div class="row">
+        <div class="col-12">
+            <div class="bg-light rounded p-5 text-center">
+                <h3 class="mb-3">Ready to Get Started?</h3>
+                <p class="lead mb-4">
+                    Join thousands of students and staff who are already using Campus Resource Hub.
+                </p>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-person-plus"></i> Create Account
+                    </a>
+                    <a href="{{ url_for('resources.index') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-search"></i> Browse Resources
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('resources.index') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-search"></i> Find Resources
+                    </a>
+                    <a href="{{ url_for('ai.concierge') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-robot"></i> Try AI Assistant
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any home page specific JavaScript here
+    console.log('Campus Resource Hub - Home page loaded');
+});
+</script>
+{% endblock %}

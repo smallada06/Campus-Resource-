@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Write Review - {{ resource.title }}{% endblock %}
+
+{% block page_title %}Write a Review{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h4 class="mb-1">{{ resource.title }}</h4>
+                    <p class="text-muted small mb-2">{{ resource.location }} · {{ resource.capacity }} people</p>
+                    <div class="mb-2">
+                        {% if stats.total_reviews > 0 %}
+                            <span class="text-warning">
+                                {% for i in range(5) %}
+                                    {% if i < stats.average_rating|round(0, 'floor') %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <small class="text-muted ms-2">({{ stats.total_reviews }} reviews)</small>
+                        {% else %}
+                            <small class="text-muted">No reviews yet. Be the first to review!</small>
+                        {% endif %}
+                    </div>
+                    <p>{{ resource.description }}</p>
+                </div>
+            </div>
+
+            <!-- Existing reviews -->
+            <div class="mb-4">
+                <h5>Recent Reviews</h5>
+                {% if reviews %}
+                    {% for rev in reviews %}
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ rev.reviewer.name if rev.reviewer else 'Anonymous' }}</strong>
+                                        <div class="text-warning small">
+                                            {% for i in range(5) %}
+                                                {% if i < rev.rating %}
+                                                    <i class="bi bi-star-fill small"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star small"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ rev.created_at.strftime('%Y-%m-%d') if rev.created_at else '' }}</small>
+                                </div>
+                                <p class="mt-2">{{ rev.comment }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {% if pagination.pages > 1 %}
+                        <nav aria-label="Reviews pagination">
+                            <ul class="pagination">
+                                {% if pagination.has_prev %}
+                                    <li class="page-item"><a class="page-link" href="#">Prev</a></li>
+                                {% endif %}
+                                {% for p in range(1, pagination.pages + 1) %}
+                                    <li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="#">{{ p }}</a></li>
+                                {% endfor %}
+                                {% if pagination.has_next %}
+                                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No reviews yet. Write the first one below.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Write Your Review</h5>
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.rating.label(class_='form-label') }}
+                            {{ form.rating(class_='form-select') }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.comment.label(class_='form-label') }}
+                            {{ form.comment(class_='form-control') }}
+                        </div>
+                        <div class="d-grid">
+                            {{ form.submit(class_='btn btn-primary') }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

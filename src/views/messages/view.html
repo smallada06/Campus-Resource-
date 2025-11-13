@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+  <div class="row">
+    <!-- Left: Users list -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body p-2">
+          <div class="mb-2">
+            <input id="user-search" class="form-control form-control-sm" placeholder="Search users..." />
+          </div>
+          <div id="users-list" class="list-group chat-sidebar-list" style="max-height:70vh; overflow:auto;">
+            {% for u in users %}
+              {% set u_unread = (unread_map[u.user_id] if unread_map and u.user_id in unread_map else 0) %}
+              <a href="{{ url_for('messages.view_with_user', other_user_id=u.user_id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if other_user_id and (u.user_id == other_user_id) %}active{% endif %}">
+                <div>
+                  <div class="fw-bold">{{ u.name }}</div>
+                  <small class="text-muted">{{ u.role.name if u.role else 'User' }}</small>
+                </div>
+                <div>
+                  {% if u_unread and u_unread > 0 %}
+                    <span class="badge bg-danger">{{ u_unread }}</span>
+                  {% endif %}
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Chat pane -->
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            {% if other_user_id %}
+              {% set other = (users | selectattr('user_id','equalto', other_user_id) | list).0 %}
+              <h5 class="mb-0">{{ other.name if other else 'Conversation' }}</h5>
+              <small class="text-muted">{{ other.role.name if other and other.role else '' }}</small>
+            {% else %}
+              <h5 class="mb-0">Select a user to start chatting</h5>
+            {% endif %}
+          </div>
+          <div></div>
+        </div>
+
+        <div class="card-body chat-main" style="min-height:60vh; max-height:70vh; overflow:auto;">
+          <div id="chat-messages" class="d-flex flex-column">
+            {% for msg in conversation %}
+              {% set sent = (msg.sender_id == current_user.user_id) %}
+              <div class="d-flex mb-2 {% if sent %}justify-content-end{% else %}justify-content-start{% endif %}">
+                <div class="chat-bubble {% if sent %}sent{% else %}received{% endif %}">
+                  <div class="small text-muted">{{ msg.sender.name if msg.sender else 'System' }}</div>
+                  <div class="mt-1">{{ msg.content }}</div>
+                  <div class="small text-end text-muted mt-1">{{ msg.get_formatted_timestamp() }}</div>
+                </div>
+              </div>
+            {% else %}
+              <div class="text-center text-muted">No messages in this conversation yet.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <form id="reply-form" onsubmit="return false;">
+            <div class="input-group">
+              <textarea id="reply-content" class="form-control" rows="2" placeholder="Type a message..."></textarea>
+              <button id="reply-send" class="btn btn-primary" type="button"><i class="bi bi-send-fill"></i></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Small client-side filtering for users list
+document.getElementById('user-search')?.addEventListener('input', function(e){
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#users-list a').forEach(a => {
+    const name = a.querySelector('.fw-bold')?.textContent.toLowerCase() || '';
+    const role = a.querySelector('small')?.textContent.toLowerCase() || '';
+    if (name.includes(q) || role.includes(q)) a.style.display = '';
+    else a.style.display = 'none';
+  });
+});
+
+// Send message via API (optimistic UI)
+document.getElementById('reply-send')?.addEventListener('click', async function(){
+  const contentEl = document.getElementById('reply-content');
+  const content = contentEl.value.trim();
+  if(!content) return;
+  const otherId = '{{ other_user_id or "" }}';
+  if(!otherId) { alert('Select a user first'); return; }
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+  const payload = { receiver_id: otherId, subject: 'Message', content };
+
+  try{
+    const res = await fetch('{{ url_for('messages.send_message_api') }}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrf
+      },
+      body: JSON.stringify(payload),
+      credentials: 'same-origin'
+    });
+    if(res.ok){
+      const j = await res.json();
+      const msg = j.message;
+      // append message bubble
+      const chat = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'd-flex mb-2 justify-content-end';
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble sent';
+      bubble.innerHTML = `<div class="small text-muted">{{ current_user.name }}</div><div class="mt-1">${msg.content}</div><div class="small text-end text-muted mt-1">${msg.formatted_timestamp}</div>`;
+      wrapper.appendChild(bubble);
+      chat.appendChild(wrapper);
+      chat.scrollTop = chat.scrollHeight;
+      contentEl.value = '';
+    } else {
+      alert('Failed to send message');
+    }
+  } catch (err) { console.error(err); alert('Failed to send message'); }
+});
+
+// Auto-scroll chat to bottom
+(function(){ const chat = document.getElementById('chat-messages'); if(chat) chat.scrollTop = chat.scrollHeight; })();
+</script>
+{% endblock %}

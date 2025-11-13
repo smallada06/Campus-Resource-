@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-users">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-people text-primary"></i>
+                {{ title }}
+            </h2>
+            <p class="text-muted mb-0">Manage user accounts and permissions</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="card border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label small">Search Users</label>
+                    <input type="text" class="form-control" id="search" name="q" 
+                           value="{{ search_query }}" placeholder="Search by name or email">
+                </div>
+                <div class="col-md-3">
+                    <label for="role" class="form-label small">Filter by Role</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="">All Roles</option>
+                        {% for role in user_roles %}
+                        <option value="{{ role.name }}" {% if role_filter == role.name %}selected{% endif %}>
+                            {{ role.name.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card border-0">
+        <div class="card-body">
+            {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle me-3">
+                                        {{ user.name[0].upper() if user.name else user.email[0].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-medium">{{ user.name or 'No name' }}</div>
+                                        <small class="text-muted">ID: {{ user.user_id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.role.name == 'ADMIN' %}
+                                    <span class="badge bg-danger">{{ user.role.name }}</span>
+                                {% elif user.role.name == 'STAFF' %}
+                                    <span class="badge bg-warning">{{ user.role.name }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ user.role.name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ url_for('admin.edit_user', user_id=user.user_id) }}" 
+                                       class="btn btn-outline-primary btn-sm" title="Edit User">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    
+                                    {% if user.user_id != current_user.user_id %}
+                                    <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=user.user_id) }}" 
+                                          class="d-inline">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm" 
+                                                title="{{ 'Deactivate' if user.is_active else 'Activate' }} User"
+                                                onclick="return confirm('Are you sure you want to change this user status?')">
+                                            <i class="bi bi-{{ 'person-x' if user.is_active else 'person-check' }}"></i>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <button class="btn btn-outline-secondary btn-sm" disabled title="Cannot modify your own account">
+                                        <i class="bi bi-lock"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination and pagination.pages > 1 %}
+            <nav aria-label="Users pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.users', page=pagination.prev_num, q=search_query, role=role_filter) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                        {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.users', page=page_num, q=search_query, role=role_filter) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.users', page=pagination.next_num, q=search_query, role=role_filter) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <!-- No Users Found -->
+            <div class="text-center py-5">
+                <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+                <h5 class="text-muted mt-3">No users found</h5>
+                <p class="text-muted">
+                    {% if search_query or role_filter %}
+                        Try adjusting your search criteria.
+                    {% else %}
+                        No users are registered in the system yet.
+                    {% endif %}
+                </p>
+                {% if search_query or role_filter %}
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Show All Users
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--canvas-primary), var(--canvas-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: var(--canvas-text-primary);
+}
+
+.btn-group-sm .btn {
+    border-radius: 0.375rem;
+}
+
+.btn-group-sm .btn:not(:last-child) {
+    margin-right: 0.25rem;
+}
+</style>
+{% endblock %}

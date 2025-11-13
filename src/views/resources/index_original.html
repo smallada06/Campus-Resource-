@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-0">Campus Resources</h1>
+                    <p class="text-muted mb-0">Discover and book available campus resources</p>
+                </div>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin() %}
+                        <a href="{{ url_for('resources.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Add Resource
+                        </a>
+                    {% elif current_user.is_staff() %}
+                        <a href="{{ url_for('bookings.schedule_class') }}" class="btn btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Schedule Class
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="search"
+                                   name="q" 
+                                   placeholder="Search resources..."
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.value }}" 
+                                            {% if category_filter == category.value %}selected{% endif %}>
+                                        {{ category.value.replace('_', ' ').title() }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="location"
+                                   name="location" 
+                                   placeholder="Building, room..."
+                                   value="{{ location_filter }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="capacity" class="form-label">Min Capacity</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="capacity"
+                                   name="min_capacity" 
+                                   min="1"
+                                   value="{{ min_capacity }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-fill">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                                <a href="{{ url_for('resources.index') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Summary -->
+    {% if search_query or category_filter or location_filter %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                Found {{ pagination.total }} resource(s)
+                {% if search_query %} matching "{{ search_query }}"{% endif %}
+                {% if category_filter %} in {{ category_filter.replace('_', ' ').title() }}{% endif %}
+                {% if location_filter %} at "{{ location_filter }}"{% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Resources Grid -->
+    <div class="row">
+        {% if resources %}
+            {% for resource in resources %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm resource-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-primary">{{ resource.category.value.replace('_', ' ').title() }}</span>
+                            {% if resource.get_average_rating() > 0 %}
+                            <div class="text-warning">
+                                {% for i in range(5) %}
+                                    {% if i < resource.get_average_rating() %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted">({{ resource.get_total_reviews() }})</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="card-title">{{ resource.title }}</h5>
+                        <p class="card-text text-muted">
+                            {{ resource.description[:100] }}{% if resource.description|length > 100 %}...{% endif %}
+                        </p>
+                        
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ resource.location }}
+                                </small>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-people"></i> Capacity: {{ resource.capacity }}
+                                </small>
+                            </div>
+                            {% if resource.price_per_hour > 0 %}
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-currency-dollar"></i> ${{ "%.2f"|format(resource.price_per_hour) }}/hour
+                                </small>
+                            </div>
+                            {% else %}
+                            <div class="col-6">
+                                <small class="text-success">
+                                    <i class="bi bi-check-circle"></i> Free
+                                </small>
+                            </div>
+                            {% endif %}
+                            {% if resource.requires_approval %}
+                            <div class="col-6">
+                                <small class="text-warning">
+                                    <i class="bi bi-shield-check"></i> Approval Required
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if resource.get_tags_list() %}
+                        <div class="mb-3">
+                            {% for tag in resource.get_tags_list()[:3] %}
+                                <span class="badge bg-light text-dark me-1">{{ tag }}</span>
+                            {% endfor %}
+                            {% if resource.get_tags_list()|length > 3 %}
+                                <span class="badge bg-light text-dark">+{{ resource.get_tags_list()|length - 3 }} more</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}" 
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            {% if current_user.is_authenticated %}
+                                <a href="{{ url_for('bookings.create', resource_id=resource.resource_id) }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-calendar-plus"></i> Book Now
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login to Book
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted"></i>
+                    <h3 class="mt-3">No resources found</h3>
+                    <p class="text-muted">
+                        {% if search_query or category_filter or location_filter %}
+                            Try adjusting your search criteria or 
+                            <a href="{{ url_for('resources.index') }}">browse all resources</a>.
+                        {% else %}
+                            No resources are currently available.
+                        {% endif %}
+                    </p>
+                    {% if current_user.is_authenticated and current_user.is_staff() %}
+                        <a href="{{ url_for('resources.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Add the First Resource
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="Resources pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" 
+                           href="{% if pagination.has_prev %}{{ url_for('resources.index', page=pagination.prev_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}{% else %}#{% endif %}">
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                        {% if page_num == pagination.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% elif page_num <= 3 or page_num > pagination.pages - 3 or (page_num >= pagination.page - 1 and page_num <= pagination.page + 1) %}
+                            <li class="page-item">
+                                <a class="page-link" 
+                                   href="{{ url_for('resources.index', page=page_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% elif page_num == 4 or page_num == pagination.pages - 3 %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" 
+                           href="{% if pagination.has_next %}{{ url_for('resources.index', page=pagination.next_num, q=search_query, category=category_filter, location=location_filter, min_capacity=min_capacity) }}{% else %}#{% endif %}">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effects to resource cards
+    const resourceCards = document.querySelectorAll('.resource-card');
+    resourceCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Auto-submit form on category change
+    const categorySelect = document.getElementById('category');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            // Optional: Auto-submit on category change
+            // this.form.submit();
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="page-title">My Bookings</h1>
+                    <a href="{{ url_for('resources.index') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Book Resource
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Status Tabs -->
+        <div class="row">
+            <div class="col-12">
+                <ul class="nav nav-tabs mb-4" id="bookingTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" href="#upcoming" role="tab">
+                            <i class="fas fa-calendar-check text-success"></i> Upcoming 
+                            {% if upcoming %}
+                                <span class="badge bg-success">{{ upcoming|length }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="pending-tab" data-bs-toggle="tab" href="#pending" role="tab">
+                            <i class="fas fa-clock text-warning"></i> Pending 
+                            {% if pending %}
+                                <span class="badge bg-warning">{{ pending|length }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="past-tab" data-bs-toggle="tab" href="#past" role="tab">
+                            <i class="fas fa-history text-muted"></i> Past
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="rejected-tab" data-bs-toggle="tab" href="#rejected" role="tab">
+                            <i class="fas fa-times-circle text-danger"></i> Rejected
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="bookingTabContent">
+            <!-- Upcoming Bookings -->
+            <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+                {% if upcoming %}
+                    <div class="row">
+                        {% for booking in upcoming %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card booking-card h-100">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-{{ 'laptop' if booking.resource.category.value == 'equipment' else 'door-open' }}"></i>
+                                        {{ booking.resource.title }}
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="booking-details">
+                                        <p class="card-text">
+                                            <i class="fas fa-map-marker-alt text-muted"></i>
+                                            {{ booking.resource.location }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-calendar text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%B %d, %Y') }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                        </p>
+                                        {% if booking.purpose %}
+                                        <p class="card-text">
+                                            <i class="fas fa-info-circle text-muted"></i>
+                                            <small>{{ booking.purpose }}</small>
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-success">Confirmed</span>
+
+                                                <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('resources.detail', resource_id=booking.resource.resource_id) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            <a href="{{ url_for('bookings.download_ics', booking_id=booking.booking_id) }}" target="_blank" class="btn btn-outline-success">
+                                                <i class="fas fa-calendar-plus"></i> Add to Calendar
+                                            </a>
+                                            
+                                            {% if booking.start_datetime > now %}
+                                            <button class="btn btn-outline-danger" 
+                                                    onclick="cancelBooking({{ booking.booking_id }})">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Upcoming Bookings</h4>
+                        <p class="text-muted">You don't have any confirmed bookings scheduled.</p>
+                        <a href="{{ url_for('resources.index') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Book a Resource
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Pending Bookings -->
+            <div class="tab-pane fade" id="pending" role="tabpanel">
+                {% if pending %}
+                    <div class="row">
+                        {% for booking in pending %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card booking-card h-100">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-{{ 'laptop' if booking.resource.category.value == 'equipment' else 'door-open' }}"></i>
+                                        {{ booking.resource.title }}
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="booking-details">
+                                        <p class="card-text">
+                                            <i class="fas fa-map-marker-alt text-muted"></i>
+                                            {{ booking.resource.location }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-calendar text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%B %d, %Y') }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                        </p>
+                                        {% if booking.purpose %}
+                                        <p class="card-text">
+                                            <i class="fas fa-info-circle text-muted"></i>
+                                            <small>{{ booking.purpose }}</small>
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-warning">Pending Approval</span>
+                                        
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('resources.detail', resource_id=booking.resource.resource_id) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            <a href="{{ url_for('bookings.download_ics', booking_id=booking.booking_id) }}" target="_blank" class="btn btn-outline-success">
+                                                <i class="fas fa-calendar-plus"></i> Add to Calendar
+                                            </a>
+                                            
+                                            <button class="btn btn-outline-danger" 
+                                                    onclick="cancelBooking({{ booking.booking_id }})">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Pending Bookings</h4>
+                        <p class="text-muted">You don't have any bookings awaiting approval.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Past Bookings -->
+            <div class="tab-pane fade" id="past" role="tabpanel">
+                {% if past %}
+                    <div class="row">
+                        {% for booking in past %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card booking-card h-100">
+                                <div class="card-header bg-secondary text-white">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-{{ 'laptop' if booking.resource.category.value == 'equipment' else 'door-open' }}"></i>
+                                        {{ booking.resource.title }}
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="booking-details">
+                                        <p class="card-text">
+                                            <i class="fas fa-map-marker-alt text-muted"></i>
+                                            {{ booking.resource.location }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-calendar text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%B %d, %Y') }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                        </p>
+                                        {% if booking.purpose %}
+                                        <p class="card-text">
+                                            <i class="fas fa-info-circle text-muted"></i>
+                                            <small>{{ booking.purpose }}</small>
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-secondary">Completed</span>
+                                            <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('resources.detail', resource_id=booking.resource.resource_id) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                           <a href="{{ url_for('bookings.download_ics', booking_id=booking.booking_id) }}" target="_blank" class="btn btn-outline-success">
+                                                <i class="fas fa-calendar-plus"></i> Add to Calendar
+                                            </a>
+                                                <a href="{{ gcal_url }}" target="_blank" class="btn btn-outline-info">
+                                                    <i class="fab fa-google"></i> Google
+                                                </a>
+                                            <a href="{{ url_for('resources.detail', resource_id=booking.resource.resource_id) }}#review" 
+                                               class="btn btn-outline-success">
+                                                <i class="fas fa-star"></i> Review
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Past Bookings</h4>
+                        <p class="text-muted">You haven't completed any bookings yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Rejected Bookings -->
+            <div class="tab-pane fade" id="rejected" role="tabpanel">
+                {% if rejected %}
+                    <div class="row">
+                        {% for booking in rejected %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card booking-card h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-{{ 'laptop' if booking.resource.category.value == 'equipment' else 'door-open' }}"></i>
+                                        {{ booking.resource.title }}
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="booking-details">
+                                        <p class="card-text">
+                                            <i class="fas fa-map-marker-alt text-muted"></i>
+                                            {{ booking.resource.location }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-calendar text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%B %d, %Y') }}
+                                        </p>
+                                        <p class="card-text">
+                                            <i class="fas fa-clock text-muted"></i>
+                                            {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                        </p>
+                                        {% if booking.rejection_reason %}
+                                        <div class="alert alert-danger alert-sm">
+                                            <small><strong>Reason:</strong> {{ booking.rejection_reason }}</small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-danger">Rejected</span>
+                                        <a href="{{ url_for('resources.detail', resource_id=booking.resource.resource_id) }}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View Resource
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-times-circle fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Rejected Bookings</h4>
+                        <p class="text-muted">None of your booking requests have been rejected.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div class="modal fade" id="cancelBookingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this booking?</p>
+                <div class="alert alert-warning">
+                    <small><i class="fas fa-exclamation-triangle"></i> This action cannot be undone.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                <button type="button" class="btn btn-danger" id="confirmCancelBtn">Cancel Booking</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let bookingToCancel = null;
+
+function cancelBooking(bookingId) {
+    bookingToCancel = bookingId;
+    const modal = new bootstrap.Modal(document.getElementById('cancelBookingModal'));
+    modal.show();
+}
+
+document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+    if (bookingToCancel) {
+        // Make AJAX request to cancel booking
+        fetch(`/bookings/${bookingToCancel}/cancel`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload(); // Refresh the page to show updated bookings
+            } else {
+                alert('Error canceling booking: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while canceling the booking.');
+        });
+    }
+});
+</script>
+
+<style>
+.booking-card {
+    transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+}
+
+.booking-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.booking-details p {
+    margin-bottom: 0.5rem;
+}
+
+.booking-details i {
+    width: 16px;
+    margin-right: 8px;
+}
+
+.nav-tabs .nav-link {
+    color: #990000;
+    border-color: #dee2e6 #dee2e6 #fff;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: #e9ecef #e9ecef #dee2e6;
+    background-color: #fefcf7;
+}
+
+.nav-tabs .nav-link.active {
+    color: #990000;
+    background-color: #fff;
+    border-color: #dee2e6 #dee2e6 #fff;
+    font-weight: 600;
+}
+
+.alert-sm {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.page-title {
+    color: #990000;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

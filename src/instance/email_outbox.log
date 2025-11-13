@@ -1,0 +1,108 @@
+TO: charlie@campus.edu
+SUBJECT: Notification: Class scheduled: Class A
+BODY: Class scheduled on 2025-11-11 07:56
+---
+TO: charlie@campus.edu
+SUBJECT: Class Invite: Class A
+BODY: Class scheduled: 2025-11-11 07:56:00
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/class-1-booking-38.ics
+---
+TO: ics.test@example.com
+SUBJECT: Booking Approved: Computer Lab A
+BODY: Your booking was approved.
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/ics/booking-39.ics
+---
+TO: admin@university.edu
+SUBJECT: Notification: New booking request
+BODY: User charlie requested a booking for Study Room 1 on 2025-11-11 17:12
+---
+TO: charlie@campus.edu
+SUBJECT: Booking Approved: Study Room 1
+BODY: Your booking (ID 40) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/ics/booking-40.ics
+---
+TO: charlie@campus.edu
+SUBJECT: Notification: Your booking was approved
+BODY: Your booking #40 for Study Room 1 has been approved.
+---
+TO: sarah.johnson@university.edu
+SUBJECT: Notification: New booking request
+BODY: User charlie requested a booking for Physics Research Lab on 2025-11-11 19:43
+---
+TO: admin@university.edu
+SUBJECT: Notification: New booking request
+BODY: User charlie requested a booking for Computer Lab A on 2025-11-22 18:17
+---
+TO: charlie@campus.edu
+SUBJECT: Booking Approved: Computer Lab A
+BODY: Your booking (ID 42) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/ics/booking-42.ics
+---
+TO: charlie@campus.edu
+SUBJECT: Notification: Your booking was approved
+BODY: Your booking #42 for Computer Lab A has been approved.
+---
+TO: student@campus.edu
+SUBJECT: Notification: New booking request
+BODY: User Charie requested a booking for Physics Research Lab on 2025-11-13 22:15
+---
+TO: student@campus.edu
+SUBJECT: Booking Approved: Physics Research Lab
+BODY: Your booking (ID 43) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/ics/booking-43.ics
+---
+TO: student@campus.edu
+SUBJECT: Notification: Your booking was approved
+BODY: Your booking #43 for Physics Research Lab has been approved.
+---
+TO: student@campus.edu
+SUBJECT: Notification: Class scheduled: Class A
+BODY: Class scheduled on 2025-11-12 21:21
+---
+TO: student@campus.edu
+SUBJECT: Class Invite: Class A
+BODY: Class scheduled: 2025-11-12 21:21:00
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/class-1-booking-44.ics
+---
+TO: student@campus.edu
+SUBJECT: Notification: Class scheduled: Class A
+BODY: Class scheduled on 2025-11-12 22:57
+---
+TO: student@campus.edu
+SUBJECT: Class Invite: Class A
+BODY: Class scheduled: 2025-11-12 22:57:00
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/class-1-booking-45.ics
+---
+TO: mike.wilson@university.edu
+SUBJECT: Notification: New booking request
+BODY: User Admin requested a booking for Chemistry Lab 1 on 2025-11-12 19:52
+---
+TO: admin@example.com
+SUBJECT: Booking Approved: Chemistry Lab 1
+BODY: Your booking (ID 66) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Downloads/Final Project_AiDD copy/src/instance/ics/booking-66.ics
+---
+TO: admin@example.com
+SUBJECT: Notification: Your booking was approved
+BODY: Your booking #66 for Chemistry Lab 1 has been approved.
+---
+TO: adminjohn@campus.edu
+SUBJECT: Booking Approved: Computer Lab A
+BODY: Your booking (67) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Desktop/aidd/Final Project_AiDD copy/src/instance/ics/booking-67.ics
+---
+TO: staff@campus.edu
+SUBJECT: Booking Approved: Computer Lab A
+BODY: Your booking (68) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Desktop/aidd/Final Project_AiDD copy/src/instance/ics/booking-68.ics
+---
+TO: staff@campus.edu
+SUBJECT: Booking Approved: Computer Lab A
+BODY: Your booking (69) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Desktop/aidd/Final Project_AiDD copy/src/instance/ics/booking-69.ics
+---
+TO: staff@campus.edu
+SUBJECT: Booking Approved: Projector Cart A
+BODY: Your booking (70) has been approved. See attached calendar invite.
+ATTACHMENT: /Users/pankajmagadum/Desktop/aidd/Final Project_AiDD copy/src/instance/ics/booking-70.ics
+---

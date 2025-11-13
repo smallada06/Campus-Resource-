@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="edit-resource">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-pencil-square text-warning"></i>
+                {{ title }}
+            </h2>
+            <p class="text-muted mb-0">Update resource information and settings</p>
+        </div>
+        <div>
+            <a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left"></i> Back to Resource
+            </a>
+            <a href="{{ url_for('resources.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-collection"></i> All Resources
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Resource Info -->
+    <div class="card border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <i class="bi bi-{{ 'door-open' if resource.category.name == 'CLASSROOM' else 'collection' }} text-primary" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1" style="color: var(--canvas-text-primary);">{{ resource.title }}</h5>
+                    <p class="text-muted mb-0">{{ resource.category.name.replace('_', ' ').title() }} • {{ resource.location }}</p>
+                    <small class="text-muted">Resource ID: {{ resource.resource_id }} • Created: {{ resource.created_at.strftime('%B %d, %Y') if resource.created_at else 'Unknown' }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="card border-0">
+        <div class="card-body">
+            <form method="POST">
+                <div class="row g-4">
+                    <!-- Basic Information -->
+                    <div class="col-12">
+                        <h6 class="text-muted text-uppercase small mb-3">
+                            <i class="bi bi-info-circle"></i> Basic Information
+                        </h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-card-text text-primary"></i>
+                            Resource Title *
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="{{ resource.title }}" required>
+                        <div class="form-text">Clear, descriptive name for the resource</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="category" class="form-label">
+                            <i class="bi bi-tags text-success"></i>
+                            Category *
+                        </label>
+                        <select class="form-select" id="category" name="category" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat.value }}" {% if resource.category == cat %}selected{% endif %}>
+                                {{ cat.name.replace('_', ' ').title() }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-card-text text-info"></i>
+                            Description *
+                        </label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="4" required>{{ resource.description }}</textarea>
+                        <div class="form-text">Detailed description of the resource and its features</div>
+                    </div>
+
+                    <!-- Location & Capacity -->
+                    <div class="col-12">
+                        <h6 class="text-muted text-uppercase small mb-3 mt-4">
+                            <i class="bi bi-geo-alt"></i> Location & Capacity
+                        </h6>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="location" class="form-label">
+                            <i class="bi bi-geo-alt text-warning"></i>
+                            Location *
+                        </label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ resource.location }}" required>
+                        <div class="form-text">Building, room number, or physical location</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="capacity" class="form-label">
+                            <i class="bi bi-people text-info"></i>
+                            Capacity *
+                        </label>
+                        <input type="number" class="form-control" id="capacity" name="capacity" 
+                               value="{{ resource.capacity }}" min="1" max="1000" required>
+                        <div class="form-text">Maximum number of users</div>
+                    </div>
+
+                    <!-- Pricing & Settings -->
+                    <div class="col-12">
+                        <h6 class="text-muted text-uppercase small mb-3 mt-4">
+                            <i class="bi bi-gear"></i> Settings
+                        </h6>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="price_per_hour" class="form-label">
+                            <i class="bi bi-currency-dollar text-success"></i>
+                            Price per Hour
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="price_per_hour" name="price_per_hour" 
+                                   value="{{ resource.price_per_hour or 0 }}" min="0" step="0.01">
+                        </div>
+                        <div class="form-text">Set to 0 for free resources</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="bi bi-shield-check text-warning"></i>
+                            Approval Settings
+                        </label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="requires_approval" name="requires_approval"
+                                   {% if resource.requires_approval %}checked{% endif %}>
+                            <label class="form-check-label" for="requires_approval">
+                                Requires approval for bookings
+                            </label>
+                        </div>
+                        <div class="form-text">When enabled, bookings must be approved by staff</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="tags" class="form-label">
+                            <i class="bi bi-tags text-secondary"></i>
+                            Tags
+                        </label>
+                        <input type="text" class="form-control" id="tags" name="tags" 
+                               value="{{ resource.tags or '' }}">
+                        <div class="form-text">Comma-separated tags for better searchability (e.g., projector, whiteboard, wifi)</div>
+                    </div>
+                </div>
+
+                <!-- Current Status Display -->
+                <div class="row g-4 mt-3">
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <h6 class="alert-heading">Current Status</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Status:</strong> 
+                                    {% if resource.status.name == 'ACTIVE' %}
+                                        <span class="badge bg-success ms-1">{{ resource.status.name }}</span>
+                                    {% elif resource.status.name == 'INACTIVE' %}
+                                        <span class="badge bg-danger ms-1">{{ resource.status.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-warning ms-1">{{ resource.status.name }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Department:</strong> 
+                                    <span class="text-muted">{{ resource.department or 'Not specified' }}</span>
+                                </div>
+                            </div>
+                            {% if resource.created_at %}
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <strong>Created:</strong> {{ resource.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                </div>
+                                {% if resource.updated_at %}
+                                <div class="col-md-6">
+                                    <strong>Last Updated:</strong> {{ resource.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            Changes will be reflected immediately after saving
+                        </small>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}" class="btn btn-outline-secondary me-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resource Statistics -->
+    <div class="card border-0 mt-4">
+        <div class="card-header border-0 bg-transparent">
+            <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-graph-up text-info"></i>
+                Resource Statistics
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-primary mb-1">{{ resource.bookings.count() }}</h4>
+                        <p class="small text-muted mb-0">Total Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-success mb-1">{{ resource.get_active_bookings()|length }}</h4>
+                        <p class="small text-muted mb-0">Active Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-warning mb-1">{{ resource.reviews.count() }}</h4>
+                        <p class="small text-muted mb-0">Reviews</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h4 class="text-info mb-1">{{ "%.1f"|format(resource.get_average_rating()) }}</h4>
+                    <p class="small text-muted mb-0">Average Rating</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-check-input:checked {
+    background-color: var(--canvas-primary);
+    border-color: var(--canvas-primary);
+}
+
+.border-end {
+    border-right: 1px solid var(--bs-border-color) !important;
+}
+
+@media (max-width: 767.98px) {
+    .border-end {
+        border-right: none !important;
+        border-bottom: 1px solid var(--bs-border-color) !important;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}

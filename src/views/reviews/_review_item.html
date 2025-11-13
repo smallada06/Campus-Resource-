@@ -1,0 +1,20 @@
+<div class="card mb-2 review-item">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <div>
+        <strong>{{ review.reviewer.name if review.reviewer else 'Anonymous' }}</strong>
+        <div class="text-warning small">
+          {% for i in range(5) %}
+            {% if i < review.rating %}
+              <i class="bi bi-star-fill small"></i>
+            {% else %}
+              <i class="bi bi-star small"></i>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <small class="text-muted">{{ review.created_at.strftime('%Y-%m-%d') if review.created_at else '' }}</small>
+    </div>
+    <p class="mt-2">{{ review.comment }}</p>
+  </div>
+</div>

@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+
+{% block title %}{{ resource.title }} - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('resources.index') }}">Resources</a></li>
+                        <li class="breadcrumb-item active">{{ resource.title }}</li>
+                    </ol>
+                </nav>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="page-title">{{ resource.title }}</h1>
+                    <div class="d-flex gap-2">
+                        {% if resource.status.value == 'available' %}
+                            <a href="{{ url_for('bookings.create', resource_id=resource.resource_id) }}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-calendar-plus"></i> Book This Resource
+                            </a>
+                        {% endif %}
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('reviews.create', resource_id=resource.resource_id) }}" class="btn btn-outline-warning">
+                                <i class="fas fa-star"></i> Rate / Write review
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-warning">
+                                <i class="fas fa-star"></i> Login to Review
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Resource Information -->
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle"></i> Resource Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="resource-info">
+                                    <p class="mb-3">
+                                        <i class="fas fa-tag text-muted"></i>
+                                        <strong>Category:</strong> 
+                                        <span class="badge bg-primary">{{ resource.category.value.replace('_', ' ').title() }}</span>
+                                    </p>
+                                    <p class="mb-3">
+                                        <i class="fas fa-map-marker-alt text-muted"></i>
+                                        <strong>Location:</strong> {{ resource.location }}
+                                    </p>
+                                    {% if resource.capacity %}
+                                    <p class="mb-3">
+                                        <i class="fas fa-users text-muted"></i>
+                                        <strong>Capacity:</strong> {{ resource.capacity }} people
+                                    </p>
+                                    {% endif %}
+                                    {% if resource.hourly_rate %}
+                                    <p class="mb-3">
+                                        <i class="fas fa-dollar-sign text-muted"></i>
+                                        <strong>Hourly Rate:</strong> ${{ "%.2f"|format(resource.hourly_rate) }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="resource-status">
+                                    <p class="mb-3">
+                                        <i class="fas fa-circle text-muted"></i>
+                                        <strong>Status:</strong> 
+                                        <span class="badge bg-{{ 'success' if resource.status.value == 'available' else 'warning' if resource.status.value == 'maintenance' else 'danger' }}">
+                                            {{ resource.status.value.title() }}
+                                        </span>
+                                    </p>
+                                    {% if resource.manager %}
+                                    <p class="mb-3">
+                                        <i class="fas fa-user-tie text-muted"></i>
+                                        <strong>Manager:</strong> {{ resource.manager }}
+                                    </p>
+                                    {% endif %}
+                                    {% if resource.contact_info %}
+                                    <p class="mb-3">
+                                        <i class="fas fa-phone text-muted"></i>
+                                        <strong>Contact:</strong> {{ resource.contact_info }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if resource.description %}
+                        <div class="mt-4">
+                            <h6><i class="fas fa-file-text text-muted"></i> Description</h6>
+                            <p class="text-muted">{{ resource.description }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if resource.features %}
+                        <div class="mt-4">
+                            <h6><i class="fas fa-list text-muted"></i> Features & Amenities</h6>
+                            <div class="features-list">
+                                {% for feature in resource.features %}
+                                <span class="badge bg-light text-dark me-1 mb-1">{{ feature }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if resource.usage_guidelines %}
+                        <div class="mt-4">
+                            <h6><i class="fas fa-clipboard-list text-muted"></i> Usage Guidelines</h6>
+                            <p class="text-muted">{{ resource.usage_guidelines }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-star text-warning"></i> Reviews
+                            {% if reviews %}
+                                <span class="badge bg-secondary">{{ reviews|length }}</span>
+                                <small class="text-muted ms-2">Average: {{ "%.1f"|format(avg_rating) }}/5.0</small>
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if reviews %}
+                            {% for review in reviews %}
+                            <div class="review-item {% if not loop.last %}border-bottom{% endif %} pb-3 {% if not loop.first %}pt-3{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="review-rating mb-1">
+                                            {% for i in range(1, 6) %}
+                                                <i class="fas fa-star {% if i <= review.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <p class="review-comment mb-1">{{ review.comment }}</p>
+                                        <small class="text-muted">
+                                            by {{ review.reviewer.name }} on {{ review.created_at.strftime('%B %d, %Y') }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-star fa-2x text-muted mb-3"></i>
+                                <p class="text-muted">No reviews yet. Be the first to review this resource!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-bolt"></i> Quick Actions
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% if resource.status.value == 'active' %}
+                            <a href="{{ url_for('bookings.create', resource_id=resource.resource_id) }}" 
+                               class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-calendar-plus"></i> Book Resource
+                            </a>
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('reviews.create', resource_id=resource.resource_id) }}" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="fas fa-star"></i> Rate / Write review
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="fas fa-star"></i> Login to Review
+                            </a>
+                        {% endif %}
+                        {% else %}
+                            <button class="btn btn-secondary w-100 mb-2" disabled>
+                                <i class="fas fa-ban"></i> Currently Unavailable
+                            </button>
+                        {% endif %}
+                        
+                        <button class="btn btn-outline-primary w-100 mb-2" onclick="checkAvailability()">
+                            <i class="fas fa-calendar-check"></i> Check Availability
+                        </button>
+                        
+                        <button class="btn btn-outline-secondary w-100" onclick="shareResource()">
+                            <i class="fas fa-share"></i> Share Resource
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Bookings -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-calendar text-muted"></i> Recent Activity
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_bookings %}
+                            {% for booking in recent_bookings %}
+                            <div class="booking-item {% if not loop.last %}border-bottom{% endif %} pb-2 {% if not loop.first %}pt-2{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted">{{ booking.start_datetime.strftime('%b %d') }}</small>
+                                        <div class="booking-time">
+                                            {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if booking.status.value == 'approved' else 'warning' if booking.status.value == 'pending' else 'danger' }}">
+                                        {{ booking.status.value.title() }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-calendar text-muted"></i>
+                                <p class="text-muted mb-0">No recent bookings</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Similar Resources -->
+                {% if similar_resources %}
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-lightbulb text-warning"></i> Similar Resources
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% for similar in similar_resources %}
+                        <div class="similar-resource {% if not loop.last %}border-bottom{% endif %} pb-2 {% if not loop.first %}pt-2{% endif %}">
+                            <a href="{{ url_for('resources.detail', resource_id=similar.resource_id) }}" 
+                               class="text-decoration-none">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="resource-name">{{ similar.name }}</div>
+                                        <small class="text-muted">{{ similar.location }}</small>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-muted"></i>
+                                </div>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Availability Modal -->
+<div class="modal fade" id="availabilityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Check Availability - {{ resource.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="check-date" class="form-label">Select Date</label>
+                        <input type="date" class="form-control" id="check-date" min="{{ today }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary w-100" onclick="loadAvailability()">
+                            <i class="fas fa-search"></i> Check Availability
+                        </button>
+                    </div>
+                </div>
+                <div id="availability-results" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkAvailability() {
+    const modal = new bootstrap.Modal(document.getElementById('availabilityModal'));
+    modal.show();
+}
+
+function loadAvailability() {
+    const date = document.getElementById('check-date').value;
+    if (!date) {
+        alert('Please select a date');
+        return;
+    }
+
+    const resultsDiv = document.getElementById('availability-results');
+    resultsDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
+    fetch(`/api/resources/{{ resource.resource_id }}/availability?date=${date}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+            } else {
+                displayAvailability(data.availability);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            resultsDiv.innerHTML = '<div class="alert alert-danger">Error loading availability</div>';
+        });
+}
+
+function displayAvailability(availability) {
+    const resultsDiv = document.getElementById('availability-results');
+    
+    if (availability.length === 0) {
+        resultsDiv.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Fully available all day!</div>';
+        return;
+    }
+
+    let html = '<div class="availability-timeline"><h6>Occupied Time Slots:</h6>';
+    availability.forEach(slot => {
+        html += `
+            <div class="occupied-slot alert alert-warning">
+                <strong>${slot.start_time} - ${slot.end_time}</strong>
+                <small class="text-muted"> (${slot.purpose || 'Booked'})</small>
+            </div>
+        `;
+    });
+    html += '</div>';
+    
+    resultsDiv.innerHTML = html;
+}
+
+function shareResource() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ resource.title }}',
+            text: 'Check out this resource: {{ resource.title }}',
+            url: window.location.href
+        });
+    } else {
+        // Fallback - copy to clipboard
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Resource link copied to clipboard!');
+        });
+    }
+}
+
+// Set today's date as minimum for availability check
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('check-date').min = today;
+    document.getElementById('check-date').value = today;
+});
+</script>
+
+<style>
+.resource-info i, .resource-status i {
+    width: 20px;
+    margin-right: 8px;
+}
+
+.features-list .badge {
+    font-size: 0.875em;
+}
+
+.review-item {
+    border-bottom: 1px solid #eee;
+}
+
+.review-rating .fa-star {
+    font-size: 0.875em;
+}
+
+.booking-item, .similar-resource {
+    transition: background-color 0.2s;
+}
+
+.booking-item:hover, .similar-resource:hover {
+    background-color: #f8f9fa;
+}
+
+.page-title {
+    color: #990000;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+    color: #990000;
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+
+.btn-primary {
+    background-color: #990000;
+    border-color: #990000;
+}
+
+.btn-primary:hover {
+    background-color: #770000;
+    border-color: #770000;
+}
+
+.occupied-slot {
+    margin-bottom: 0.5rem;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+.similar-resource a {
+    color: inherit;
+}
+
+.similar-resource a:hover {
+    color: #990000;
+}
+</style>
+{% endblock %}

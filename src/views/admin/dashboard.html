@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <!-- Welcome Section -->
+    <div class="mb-4">
+        <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+            <i class="bi bi-shield-check text-primary"></i>
+            Admin Dashboard
+        </h2>
+        <p class="text-muted">System overview and management tools for campus resources.</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 h-100 card-crimson">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h5 mb-1" style="color: var(--canvas-text-primary);">{{ stats.total_users }}</h3>
+                    <p class="small text-muted mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 h-100 card-gold">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-collection text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h5 mb-1" style="color: var(--canvas-text-primary);">{{ stats.total_resources }}</h3>
+                    <p class="small text-muted mb-0">Total Resources</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 h-100 card-success">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-calendar-check text-success" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h5 mb-1" style="color: var(--canvas-text-primary);">{{ stats.total_bookings }}</h3>
+                    <p class="small text-muted mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 h-100 card-warning">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-clock text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h5 mb-1" style="color: var(--canvas-text-primary);">{{ stats.pending_bookings }}</h3>
+                    <p class="small text-muted mb-0">Pending Bookings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Sections -->
+    <div class="row g-4 mb-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card border-0 h-100">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-lightning-charge text-primary"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if current_user.is_admin() %}
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-people"></i> Manage Users
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('admin.resources') }}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-collection"></i> Manage Resources
+                        </a>
+                        
+                        <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-calendar-check"></i> Manage Bookings
+                        </a>
+                        
+                        {% if current_user.is_admin() %}
+                        <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-graph-up"></i> View Reports
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card border-0 h-100">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-activity text-info"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Recent Bookings -->
+                    <div class="mb-4">
+                        <h6 class="text-muted small text-uppercase mb-3">Recent Bookings</h6>
+                        {% if stats.recent_bookings %}
+                            <div class="list-group list-group-flush">
+                                {% for booking in stats.recent_bookings %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            {% if booking.status.name == 'PENDING' %}
+                                                <span class="badge bg-warning">{{ booking.status.name }}</span>
+                                            {% elif booking.status.name == 'APPROVED' %}
+                                                <span class="badge bg-success">{{ booking.status.name }}</span>
+                                            {% elif booking.status.name == 'REJECTED' %}
+                                                <span class="badge bg-danger">{{ booking.status.name }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ booking.status.name }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <div class="fw-medium small">{{ booking.resource.title }}</div>
+                                            <div class="text-muted small">
+                                                by {{ booking.requester.name }} • 
+                                                {{ booking.start_datetime.strftime('%b %d at %I:%M %p') }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="bi bi-calendar-x text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted small mt-2 mb-0">No recent bookings.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Recent Users -->
+                    <div>
+                        <h6 class="text-muted small text-uppercase mb-3">Recent Users</h6>
+                        {% if stats.recent_users %}
+                            <div class="list-group list-group-flush">
+                                {% for user in stats.recent_users %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar-circle">
+                                                {{ user.name[0].upper() if user.name else user.email[0].upper() }}
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <div class="fw-medium small">{{ user.name or user.email.split('@')[0] }}</div>
+                                            <div class="text-muted small">
+                                                {{ user.role.name }} • Joined {{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'Recently' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="bi bi-person-x text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted small mt-2 mb-0">No recent users.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Statistics -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header border-0 bg-transparent">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                            <i class="bi bi-graph-up text-success"></i>
+                            Weekly Overview
+                        </h5>
+                        <small class="text-muted">Last 7 days</small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h3 class="h4 text-primary mb-1">{{ stats.bookings_this_week }}</h3>
+                                <p class="small text-muted mb-0">New Bookings</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h3 class="h4 text-success mb-1">{{ stats.total_resources }}</h3>
+                                <p class="small text-muted mb-0">Active Resources</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="h4 text-info mb-1">{{ stats.total_users }}</h3>
+                            <p class="small text-muted mb-0">Active Users</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Admin Dashboard Specific Styles */
+.admin-dashboard .card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: all 0.15s ease-in-out;
+}
+
+.admin-dashboard .card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--canvas-primary), var(--canvas-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.card-crimson {
+    border-left: 4px solid var(--canvas-primary) !important;
+}
+
+.card-gold {
+    border-left: 4px solid #ffc107 !important;
+}
+
+.card-success {
+    border-left: 4px solid #198754 !important;
+}
+
+.card-warning {
+    border-left: 4px solid #fd7e14 !important;
+}
+
+.list-group-item {
+    transition: background-color 0.15s ease-in-out;
+}
+
+.list-group-item:hover {
+    background-color: var(--canvas-bg-secondary);
+}
+</style>
+{% endblock %}

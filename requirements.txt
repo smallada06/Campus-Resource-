@@ -1,0 +1,114 @@
+# Flask Core Dependencies
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+WTForms==3.1.1
+
+# Database
+SQLAlchemy==2.0.23
+
+# Security
+bcrypt==4.1.2
+cryptography==41.0.8
+
+# Utilities
+python-dotenv==1.0.0
+email-validator==2.1.0.post1
+
+# Date/Time handling
+python-dateutil==2.8.2
+
+# Development Dependencies
+pytest==7.4.3
+pytest-flask==1.3.0
+pytest-cov==4.1.0
+coverage==7.3.2
+
+# Testing utilities
+factory-boy==3.3.0
+faker==20.1.0
+
+# Production Server (optional)
+gunicorn==21.2.0
+
+# AI Integration Dependencies
+openai==1.3.7
+anthropic==0.7.8
+httpx==0.25.2
+pydantic==2.5.0
+
+# Web Scraping/HTTP (for AI services)
+requests==2.31.0
+aiohttp==3.9.1
+
+# JSON handling
+jsonschema==4.20.0
+
+# Background task processing (optional)
+celery==5.3.4
+redis==5.0.1
+
+# Email support (optional)
+Flask-Mail==0.9.1
+
+# Form handling enhancements
+Flask-WTF[email]==1.2.1
+
+# Development tools
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0
+mypy==1.7.1
+
+# Documentation
+Sphinx==7.2.6
+sphinx-rtd-theme==1.3.0
+
+# Performance monitoring (optional)
+Flask-APM==0.1.0
+
+# Caching (optional)
+Flask-Caching==2.1.0
+
+# Database migrations (optional)
+Flask-Migrate==4.0.5
+
+# API documentation (optional)
+Flask-RESTX==1.3.0
+marshmallow==3.20.1
+
+# Static file compression (optional)
+Flask-Compress==1.14
+
+# Rate limiting (optional)
+Flask-Limiter==3.5.0
+
+# Session management enhancements (optional)
+Flask-Session==0.5.0
+
+# Environment and configuration
+environs==10.3.0
+
+# Logging enhancements
+structlog==23.2.0
+colorama==0.4.6
+
+# Data validation
+cerberus==1.3.5
+
+# UUID generation
+uuid==1.30
+
+# File upload handling
+Pillow==10.1.0
+python-magic==0.4.27
+
+# Timezone handling
+pytz==2023.3
+
+# CORS support (if needed for API)
+Flask-CORS==4.0.0
+
+# Health check endpoints
+Flask-HealthCheck==1.0.0

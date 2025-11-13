@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-bookings">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-calendar-check text-info"></i>
+                {{ title }}
+            </h2>
+            <p class="text-muted mb-0">Manage booking requests and approvals</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card border-0 mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="status" class="form-label small">Filter by Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        {% for status in booking_statuses %}
+                        <option value="{{ status.name }}" {% if status_filter == status.name %}selected{% endif %}>
+                            {{ status.name.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                    <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card border-0">
+        <div class="card-body">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Booking</th>
+                            <th>Resource</th>
+                            <th>Requester</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <div class="fw-medium">#{{ booking.booking_id }}</div>
+                                    <small class="text-muted">{{ booking.purpose[:30] }}{% if booking.purpose|length > 30 %}...{% endif %}</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="fw-medium">{{ booking.resource.title }}</div>
+                                    <small class="text-muted">{{ booking.resource.location }}</small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if booking.requester %}
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle me-2">
+                                        {{ booking.requester.name[0].upper() if booking.requester.name else booking.requester.email[0].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-medium">{{ booking.requester.name or booking.requester.email.split('@')[0] }}</div>
+                                        <small class="text-muted">{{ booking.requester.email }}</small>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle me-2">?</div>
+                                    <div>
+                                        <div class="fw-medium">Unknown Requester</div>
+                                        <small class="text-muted">—</small>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="fw-medium">{{ booking.start_datetime.strftime('%b %d, %Y') }}</div>
+                                    <small class="text-muted">
+                                        {{ booking.start_datetime.strftime('%I:%M %p') }} - 
+                                        {{ booking.end_datetime.strftime('%I:%M %p') }}
+                                    </small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if booking.status.name == 'PENDING' %}
+                                    <span class="badge bg-warning">{{ booking.status.name }}</span>
+                                {% elif booking.status.name == 'APPROVED' %}
+                                    <span class="badge bg-success">{{ booking.status.name }}</span>
+                                {% elif booking.status.name == 'REJECTED' %}
+                                    <span class="badge bg-danger">{{ booking.status.name }}</span>
+                                {% elif booking.status.name == 'CANCELLED' %}
+                                    <span class="badge bg-secondary">{{ booking.status.name }}</span>
+                                {% else %}
+                                    <span class="badge bg-info">{{ booking.status.name }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ url_for('bookings.detail', booking_id=booking.booking_id) }}" 
+                                       class="btn btn-outline-info btn-sm" title="View Booking">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    
+                                    {% if booking.status.name == 'PENDING' %}
+                                    <form method="POST" action="{{ url_for('bookings.approve', booking_id=booking.booking_id) }}" 
+                                          class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button type="submit" class="btn btn-outline-success btn-sm" 
+                                                title="Approve Booking"
+                                                onclick="return confirm('Are you sure you want to approve this booking?')">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    </form>
+                                    
+                                    <form method="POST" action="{{ url_for('bookings.reject', booking_id=booking.booking_id) }}" 
+                                          class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                title="Reject Booking"
+                                                onclick="return confirm('Are you sure you want to reject this booking?')">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <button class="btn btn-outline-secondary btn-sm" disabled title="Booking already processed">
+                                        <i class="bi bi-lock"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination and pagination.pages > 1 %}
+            <nav aria-label="Bookings pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.bookings', page=pagination.prev_num, status=status_filter) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                        {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.bookings', page=page_num, status=status_filter) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.bookings', page=pagination.next_num, status=status_filter) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <!-- No Bookings Found -->
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                <h5 class="text-muted mt-3">No bookings found</h5>
+                <p class="text-muted">
+                    {% if status_filter %}
+                        No bookings with status "{{ status_filter }}" found.
+                    {% else %}
+                        No booking requests have been made yet.
+                    {% endif %}
+                </p>
+                {% if status_filter %}
+                <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Show All Bookings
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--canvas-primary), var(--canvas-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: var(--canvas-text-primary);
+}
+
+.btn-group-sm .btn {
+    border-radius: 0.375rem;
+}
+
+.btn-group-sm .btn:not(:last-child) {
+    margin-right: 0.25rem;
+}
+</style>
+{% endblock %}

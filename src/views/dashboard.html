@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Campus Resource Hub{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Section -->
+    <div class="mb-4">
+        <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+            Welcome back, {{ current_user.name or current_user.email.split('@')[0] }}!
+        </h2>
+        <p class="text-muted">Here's an overview of your campus resource activity.</p>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 h-100 card-crimson">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-calendar-check text-crimson" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h4 mb-1" style="color: var(--canvas-text-primary);">{{ stats.active_bookings or 0 }}</h3>
+                    <p class="text-muted mb-0 small">Active Bookings</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 h-100" style="background-color: var(--canvas-bg-primary); border-left: 4px solid var(--canvas-success) !important;">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-check-circle" style="font-size: 2rem; color: var(--canvas-success);"></i>
+                    </div>
+                    <h3 class="h4 mb-1" style="color: var(--canvas-text-primary);">{{ stats.completed_bookings or 0 }}</h3>
+                    <p class="text-muted mb-0 small">Completed</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 h-100" style="background-color: var(--canvas-bg-primary); border-left: 4px solid var(--canvas-warning) !important;">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-star text-warning" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h4 mb-1" style="color: var(--canvas-text-primary);">{{ stats.reviews_given or 0 }}</h3>
+                    <p class="text-muted mb-0 small">Reviews Given</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-0 h-100" style="background-color: var(--canvas-bg-primary); border-left: 4px solid var(--canvas-info) !important;">
+                <div class="card-body text-center">
+                    <div class="d-flex align-items-center justify-content-center mb-2">
+                        <i class="bi bi-collection text-info" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="h4 mb-1" style="color: var(--canvas-text-primary);">{{ stats.favorite_resources or 0 }}</h3>
+                    <p class="text-muted mb-0 small">Favorite Resources</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row g-4">
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card border-0 h-100" style="background-color: var(--canvas-bg-primary);">
+                <div class="card-header border-0" style="background-color: var(--canvas-bg-secondary);">
+                    <h5 class="mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-clock-history me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in recent_activities[:5] %}
+                            <div class="list-group-item border-0 px-0" style="background-color: transparent;">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0 me-3">
+                                        {% if activity.type == 'booking' %}
+                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-calendar-plus text-white small"></i>
+                                            </div>
+                                        {% elif activity.type == 'review' %}
+                                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-star text-white small"></i>
+                                            </div>
+                                        {% else %}
+                                            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                                <i class="bi bi-activity text-white small"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <p class="mb-1" style="color: var(--canvas-text-primary);">{{ activity.description }}</p>
+                                        <small class="text-muted">{{ activity.timestamp.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-activity text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No recent activity to show.</p>
+                            <a href="{{ url_for('resources.index') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search me-1"></i>Browse Resources
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Upcoming -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card border-0 mb-4" style="background-color: var(--canvas-bg-primary);">
+                <div class="card-header border-0" style="background-color: var(--canvas-bg-secondary);">
+                    <h5 class="mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('resources.index') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-search me-2"></i>Browse Resources
+                        </a>
+                        <a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-calendar-check me-2"></i>My Bookings
+                        </a>
+                        <a href="{{ url_for('ai.concierge') }}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-robot me-2"></i>AI Assistant
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Bookings -->
+            <div class="card border-0" style="background-color: var(--canvas-bg-primary);">
+                <div class="card-header border-0" style="background-color: var(--canvas-bg-secondary);">
+                    <h5 class="mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-calendar-event me-2"></i>Upcoming Bookings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_bookings %}
+                        {% for booking in upcoming_bookings[:3] %}
+                        <div class="mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                            <h6 class="mb-1" style="color: var(--canvas-text-primary);">{{ booking.resource.title }}</h6>
+                            <p class="mb-1 small text-muted">{{ booking.start_datetime.strftime('%b %d, %Y') }}</p>
+                            <p class="mb-0 small" style="color: var(--canvas-text-secondary);">
+                                {{ booking.start_datetime.strftime('%I:%M %p') }} - {{ booking.end_datetime.strftime('%I:%M %p') }}
+                            </p>
+                        </div>
+                        {% endfor %}
+                        {% if upcoming_bookings|length > 3 %}
+                        <div class="text-center">
+                            <a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-sm btn-link">
+                                View All Bookings
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="bi bi-calendar-x text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted small mt-2 mb-0">No upcoming bookings.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource Categories (if admin or staff) -->
+    {% if current_user.is_admin() or current_user.is_staff() %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0" style="background-color: var(--canvas-bg-primary);">
+                <div class="card-header border-0" style="background-color: var(--canvas-bg-secondary);">
+                    <h5 class="mb-0" style="color: var(--canvas-text-primary);">
+                        <i class="bi bi-pie-chart me-2"></i>Resource Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for category in resource_categories %}
+                        <div class="col-md-4">
+                            <div class="text-center p-3 rounded" style="background-color: var(--canvas-bg-tertiary);">
+                                <i class="bi bi-{{ category.icon }} text-primary mb-2" style="font-size: 1.5rem;"></i>
+                                <h6 class="mb-1" style="color: var(--canvas-text-primary);">{{ category.name }}</h6>
+                                <small class="text-muted">{{ category.count }} resources</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 1200px;
+}
+
+.card {
+    box-shadow: var(--canvas-shadow-sm);
+    transition: var(--canvas-transition-fast);
+}
+
+.card:hover {
+    box-shadow: var(--canvas-shadow);
+}
+
+.card-header {
+    border-radius: var(--canvas-border-radius) var(--canvas-border-radius) 0 0 !important;
+}
+
+.list-group-item {
+    transition: var(--canvas-transition-fast);
+}
+
+.list-group-item:hover {
+    background-color: var(--canvas-bg-tertiary) !important;
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .card {
+    background-color: var(--canvas-bg-secondary) !important;
+}
+
+[data-theme="dark"] .card-header {
+    background-color: var(--canvas-bg-tertiary) !important;
+}
+</style>
+{% endblock %}

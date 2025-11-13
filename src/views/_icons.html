@@ -1,0 +1,12 @@
+{# Shared inline SVG icons for top navigation and small usages #}
+{% macro chat_icon(class_attr='top-nav-icon') -%}
+<svg class="{{ class_attr }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d="M2 5.5A3.5 3.5 0 015.5 2h13A3.5 3.5 0 0122 5.5v7A3.5 3.5 0 0118.5 16H8.7L4 20.5V16H5.5A3.5 3.5 0 012 12.5v-7z"/>
+</svg>
+{%- endmacro %}
+
+{% macro bell_icon(class_attr='top-nav-icon') -%}
+<svg class="{{ class_attr }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d="M12 2a5 5 0 00-5 5v2.07A7 7 0 005 16v1l-1 1v1h16v-1l-1-1v-1a7 7 0 00-2-6.93V7a5 5 0 00-5-5zM8 20a4 4 0 008 0H8z"/>
+</svg>
+{%- endmacro %}

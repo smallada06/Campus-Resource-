@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  <div class="container-fluid px-4">
+    <div class="row mb-4">
+      <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1 class="page-title">Notifications</h1>
+        <button class="btn btn-outline-secondary" id="markAllBtn">Mark All as Read</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        {% if notifications %}
+          <div class="list-group">
+            {% for n in notifications %}
+              <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start notif-item {% if not n.is_read %}unread{% endif %}" data-id="{{ n.notification_id }}" {% if n.related_booking %}data-booking-id="{{ n.related_booking.booking_id }}"{% endif %}>
+                <div class="ms-2 me-auto">
+                  <div class="fw-bold">{{ (n.notif_type.value if n.notif_type else 'generic')|replace('_',' ')|title }}</div>
+                  {% if n.related_booking %}
+                    <small>Booking ID: {{ n.related_booking.booking_id }} — {{ n.related_booking.start_datetime.strftime('%b %d %Y %I:%M %p') }}</small>
+                  {% elif n.payload %}
+                    <small>{{ n.payload }}</small>
+                  {% endif %}
+                </div>
+                <small class="text-muted">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') if n.created_at else '' }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <!-- Use the shared bell icon for consistency -->
+            {% from '_icons.html' import bell_icon %}
+            {{ bell_icon('top-nav-icon mb-3') }}
+            <h4>No notifications</h4>
+            <p>You have no new notifications.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.notif-item').forEach(function(el){
+        el.addEventListener('click', async function(e){
+      e.preventDefault();
+      const id = this.getAttribute('data-id');
+      try{
+        const res = await fetch(`/notifications/${id}/mark-read`, {method: 'POST', headers: {'Content-Type':'application/json'}});
+        const data = await res.json();
+        if(data.success){
+              // navigate to booking detail if present, otherwise remove item from DOM
+              const bookingId = this.getAttribute('data-booking-id');
+              if(bookingId){
+                // redirect to booking detail
+                window.location.href = `/bookings/${bookingId}`;
+                return;
+              }
+              this.remove();
+          // update badge count by hitting messages.unread_count endpoint already used by base
+          try{ fetch('{{ url_for('messages.unread_count') }}'); }catch(e){}
+        }
+      }catch(err){console.error(err)}
+    });
+  });
+
+  const markAllBtn = document.getElementById('markAllBtn');
+  if(markAllBtn){
+    markAllBtn.addEventListener('click', async function(){
+      try{
+        const res = await fetch('/notifications/mark-all-read', {method:'POST', headers:{'Content-Type':'application/json'}});
+        const data = await res.json();
+        if(data.success){
+          // remove all unread items
+          document.querySelectorAll('.notif-item.unread').forEach(el => el.remove());
+          try{ fetch('{{ url_for('messages.unread_count') }}'); }catch(e){}
+        }
+      }catch(err){console.error(err)}
+    });
+  }
+});
+</script>
+
+<style>
+.notif-item.unread{ background-color: #f8f9fa; font-weight:600; }
+</style>
+
+{% endblock %}

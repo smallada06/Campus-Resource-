@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Campus Resource Hub{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="admin-edit-user">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-2" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-person-gear text-primary"></i>
+                {{ title }}
+            </h2>
+            <p class="text-muted mb-0">Modify user account details and permissions</p>
+        </div>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Users
+        </a>
+    </div>
+
+    <!-- User Info Card -->
+    <div class="card border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <div class="avatar-circle me-3">
+                    {{ user.name[0].upper() if user.name else user.email[0].upper() }}
+                </div>
+                <div>
+                    <h5 class="mb-1" style="color: var(--canvas-text-primary);">{{ user.name or 'No name set' }}</h5>
+                    <p class="text-muted mb-0">{{ user.email }}</p>
+                    <small class="text-muted">User ID: {{ user.user_id }} • Joined: {{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'Unknown' }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="card border-0">
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="row g-4">
+                    <!-- Role Selection -->
+                    <div class="col-md-6">
+                        <label for="{{ form.role.id }}" class="form-label">
+                            <i class="bi bi-shield-check text-primary"></i>
+                            User Role
+                        </label>
+                        {{ form.role(class="form-select") }}
+                        {% if form.role.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.role.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <strong>Admin:</strong> Full system access and user management<br>
+                            <strong>Staff:</strong> Resource management and booking oversight<br>
+                            <strong>Student:</strong> Basic booking and resource access
+                        </div>
+                    </div>
+
+                    <!-- Active Status -->
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="bi bi-toggle-on text-success"></i>
+                            Account Status
+                        </label>
+                        <div class="form-check">
+                            {{ form.is_active(class="form-check-input") }}
+                            <label class="form-check-label" for="{{ form.is_active.id }}">
+                                Account is active and can log in
+                            </label>
+                        </div>
+                        {% if form.is_active.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.is_active.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Inactive users cannot log in or access the system.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Status Display -->
+                <div class="row g-4 mt-3">
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <h6 class="alert-heading">Current Status</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Role:</strong> 
+                                    {% if user.role.name == 'ADMIN' %}
+                                        <span class="badge bg-danger ms-1">{{ user.role.name }}</span>
+                                    {% elif user.role.name == 'STAFF' %}
+                                        <span class="badge bg-warning ms-1">{{ user.role.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-1">{{ user.role.name }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Status:</strong> 
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success ms-1">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger ms-1">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div>
+                        {% if user.user_id == current_user.user_id %}
+                        <div class="alert alert-warning py-2 mb-0">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <small>You are editing your own account. Be careful with role changes.</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary me-2">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="card border-0 mt-4">
+        <div class="card-header border-0 bg-transparent">
+            <h5 class="card-title mb-0" style="color: var(--canvas-text-primary);">
+                <i class="bi bi-graph-up text-info"></i>
+                User Statistics
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-primary mb-1">0</h4>
+                        <p class="small text-muted mb-0">Total Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-success mb-1">0</h4>
+                        <p class="small text-muted mb-0">Active Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border-end">
+                        <h4 class="text-warning mb-1">0</h4>
+                        <p class="small text-muted mb-0">Reviews Given</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h4 class="text-info mb-1">{{ user.created_at.strftime('%b %Y') if user.created_at else 'Unknown' }}</h4>
+                    <p class="small text-muted mb-0">Member Since</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--canvas-primary), var(--canvas-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.5rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--canvas-primary);
+    border-color: var(--canvas-primary);
+}
+
+.border-end {
+    border-right: 1px solid var(--bs-border-color) !important;
+}
+
+@media (max-width: 767.98px) {
+    .border-end {
+        border-right: none !important;
+        border-bottom: 1px solid var(--bs-border-color) !important;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+    }
+}
+</style>
+{% endblock %}

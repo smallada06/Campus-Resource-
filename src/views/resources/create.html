@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Create Resource - Campus Resource Hub{% endblock %}
+
+{% block page_title %}Create Resource{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Create a New Resource</h5>
+          <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.name.label(class_='form-label') }}
+              {{ form.name(class_='form-control') }}
+              {% for err in form.name.errors %}
+                <div class="text-danger small">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.description.label(class_='form-label') }}
+              {{ form.description(class_='form-control') }}
+              {% for err in form.description.errors %}
+                <div class="text-danger small">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                {{ form.type.label(class_='form-label') }}
+                {{ form.type(class_='form-select') }}
+                {% for err in form.type.errors %}
+                  <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.location.label(class_='form-label') }}
+                {{ form.location(class_='form-control') }}
+                {% for err in form.location.errors %}
+                  <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                {{ form.capacity.label(class_='form-label') }}
+                {{ form.capacity(class_='form-control') }}
+              </div>
+              <div class="col-md-4">
+                {{ form.hourly_rate.label(class_='form-label') }}
+                {{ form.hourly_rate(class_='form-control') }}
+              </div>
+              <div class="col-md-4">
+                {{ form.availability_hours.label(class_='form-label') }}
+                {{ form.availability_hours(class_='form-control') }}
+              </div>
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.is_staff() or current_user.is_admin()) %}
+            <div class="mb-3">
+              {{ form.status.label(class_='form-label') }}
+              {{ form.status(class_='form-select') }}
+            </div>
+            {% endif %}
+
+            <div class="d-grid">
+              {{ form.submit(class_='btn btn-primary') }}
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

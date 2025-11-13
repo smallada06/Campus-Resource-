@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ resource.title }} - Campus Resource Hub{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('resources.index') }}">Resources</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}">{{ resource.title }}</a></li>
+                        <li class="breadcrumb-item active">Book Resource</li>
+                    </ol>
+                </nav>
+                <h1 class="page-title">Book {{ resource.title }}</h1>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Resource Information -->
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-info-circle"></i> Resource Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="resource-info">
+                            <p class="mb-2">
+                                <i class="fas fa-tag text-muted"></i>
+                                <strong>Category:</strong> {{ resource.category.value.replace('_', ' ').title() }}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-map-marker-alt text-muted"></i>
+                                <strong>Location:</strong> {{ resource.location }}
+                            </p>
+                            {% if resource.capacity %}
+                            <p class="mb-2">
+                                <i class="fas fa-users text-muted"></i>
+                                <strong>Capacity:</strong> {{ resource.capacity }} people
+                            </p>
+                            {% endif %}
+                            {% if resource.hourly_rate %}
+                                                        {% if resource.price_per_hour %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <strong>Hourly Rate:</strong> ${{ "%.2f"|format(resource.price_per_hour) }}
+                            </li>
+                            {% endif %}
+                            {% endif %}
+                            {% if resource.description %}
+                            <p class="mb-0">
+                                <i class="fas fa-file-text text-muted"></i>
+                                <strong>Description:</strong> {{ resource.description }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if resource.features %}
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-list"></i> Features & Amenities
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="features-list">
+                            {% for feature in resource.features %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ feature }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Booking Form -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-calendar-plus"></i> Create Booking Request
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <!-- Debug: Display form errors -->
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <strong>Form Validation Errors:</strong>
+                                <ul class="mb-0">
+                                    {% for field_name, errors in form.errors.items() %}
+                                        <li><strong>{{ field_name }}:</strong> {{ errors[0] }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <form method="POST" action="{{ url_for('bookings.create', resource_id=resource.resource_id) }}">
+                            {{ form.hidden_tag() }}
+                            {{ form.resource_id(value=resource.resource_id) }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="start_time" class="form-label">Start Date & Time</label>
+                                    {{ form.start_time(id="start_time") }}
+                                    {% if form.start_time.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.start_time.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="end_time" class="form-label">End Date & Time</label>
+                                    {{ form.end_time(id="end_time") }}
+                                    {% if form.end_time.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.end_time.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="purpose" class="form-label">Purpose/Description</label>
+                                {{ form.purpose(class="form-control", rows="3", placeholder="Please describe the purpose of your booking...") }}
+                                {% if form.purpose.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.purpose.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Provide details about how you plan to use this resource.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="attendees" class="form-label">Number of Attendees</label>
+                                {{ form.attendees(class="form-control", id="attendees") }}
+                                {% if form.attendees.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.attendees.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    How many people will be using this resource?
+                                </div>
+                            </div>
+
+                            {% if resource.price_per_hour %}
+                            <div class="mb-3">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-calculator"></i>
+                                    <strong>Estimated Cost:</strong> 
+                                    <span id="estimated-cost">Please select dates and times</span>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="agree-terms" required>
+                                    <label class="form-check-label" for="agree-terms">
+                                        I agree to the <a href="{{ url_for('terms') }}" target="_blank">terms and conditions</a> for resource usage
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('resources.detail', resource_id=resource.resource_id) }}" 
+                                   class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Back to Resource
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Submit Booking Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDateInput = document.getElementById('start_time');
+    const endDateInput = document.getElementById('end_time');
+    const startTimeInput = document.getElementById('start_time');
+    const endTimeInput = document.getElementById('end_time');
+    const estimatedCostSpan = document.getElementById('estimated-cost');
+    const hourlyRate = {{ resource.price_per_hour or 0 }};
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    startDateInput.min = today;
+    endDateInput.min = today;
+
+    // Update end date minimum when start date changes
+    startDateInput.addEventListener('change', function() {
+        endDateInput.min = this.value;
+        if (endDateInput.value && endDateInput.value < this.value) {
+            endDateInput.value = this.value;
+        }
+        calculateCost();
+    });
+
+    // Calculate cost when any input changes
+    [startDateInput, endDateInput, startTimeInput, endTimeInput].forEach(input => {
+        input.addEventListener('change', calculateCost);
+    });
+
+    function calculateCost() {
+        if (startDateInput.value && endDateInput.value && startTimeInput.value && endTimeInput.value && hourlyRate > 0) {
+            const startDateTime = new Date(startDateInput.value + 'T' + startTimeInput.value);
+            const endDateTime = new Date(endDateInput.value + 'T' + endTimeInput.value);
+            
+            if (endDateTime > startDateTime) {
+                const hours = (endDateTime - startDateTime) / (1000 * 60 * 60);
+                const cost = hours * hourlyRate;
+                estimatedCostSpan.textContent = `$${cost.toFixed(2)} (${hours.toFixed(1)} hours × $${hourlyRate.toFixed(2)}/hour)`;
+            } else {
+                estimatedCostSpan.textContent = 'Invalid date/time selection';
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.resource-info i {
+    width: 20px;
+    margin-right: 8px;
+}
+
+.features-list .badge {
+    font-size: 0.875em;
+}
+
+.page-title {
+    color: #990000;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+    color: #990000;
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.btn-primary {
+    background-color: #990000;
+    border-color: #990000;
+}
+
+.btn-primary:hover {
+    background-color: #770000;
+    border-color: #770000;
+}
+
+.alert-info {
+    background-color: #fefcf7;
+    border-color: #990000;
+    color: #333;
+}
+</style>
+{% endblock %}

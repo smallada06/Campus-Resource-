@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Campus Resource Hub{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="canvas-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="canvas-sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="p-3 border-bottom border-secondary sidebar-brand">
+                <div class="brand-content">
+                    <div class="brand-icon d-flex align-items-center justify-content-center">
+                        <i class="bi bi-mortarboard-fill text-white"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h6 class="mb-0 text-white fw-bold brand-title">IU Campus Hub</h6>
+                        <small class="text-white-75 brand-sub">Resource Portal</small>
+                    </div>
+                </div>
+
+                <script>
+                (function(){
+                    function updateBadges() {
+                        fetch('{{ url_for("messages.unread_count") }}')
+                            .then(r => r.json())
+                            .then(data => {
+                                try {
+                                    var unread = (data.unread !== undefined) ? data.unread : data.count || 0;
+                                    var m = document.getElementById('message-unread-badge-top');
+                                    if (m) {
+                                        if (unread && unread > 0) {
+                                            m.textContent = unread;
+                                            m.style.display = 'inline-block';
+                                        } else {
+                                            m.style.display = 'none';
+                                        }
+                                    }
+                                    var notifs = (data.notifications !== undefined) ? data.notifications : 0;
+                                    var n = document.getElementById('notif-unread-badge-top');
+                                    if (n) {
+                                        if (notifs && notifs > 0) {
+                                            n.textContent = notifs;
+                                            n.style.display = 'inline-block';
+                                        } else {
+                                            n.style.display = 'none';
+                                        }
+                                    }
+                                } catch (e) {
+                                    console.error('Badge update failed', e);
+                                }
+                            }).catch(()=>{});
+                    }
+                    if (window.location) {
+                        updateBadges();
+                        setInterval(updateBadges, 15000);
+                    }
+                })();
+                </script>
+            </div>
+
+            <!-- User Profile Section -->
+            {% if current_user.is_authenticated %}
+            <div class="p-3 border-bottom border-secondary">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                         style="width: 40px; height: 40px;">
+                        <i class="bi bi-person-fill text-white"></i>
+                    </div>
+                    <div>
+                        <div class="text-white fw-medium">{{ current_user.name or current_user.email.split('@')[0] }}</div>
+                        <small class="text-white-50">{{ current_user.email }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Navigation Menu -->
+            <ul class="canvas-sidebar-nav">
+                <li class="nav-item">
+                    <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if request.endpoint == 'index' }}">
+                        <i class="bi bi-house-fill"></i>
+                        Home
+                    </a>
+                </li>
+                
+                {% if current_user.is_authenticated %}
+                <li class="nav-item">
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}">
+                        <i class="bi bi-speedometer2"></i>
+                        Dashboard
+                    </a>
+                </li>
+                {% endif %}
+                
+                <li class="nav-item">
+                    <a href="{{ url_for('resources.index') }}" class="nav-link {{ 'active' if request.endpoint == 'resources.index' }}">
+                        <i class="bi bi-collection-fill"></i>
+                        Resources
+                    </a>
+                </li>
+                
+                {% if current_user.is_authenticated %}
+                <li class="nav-item">
+                    <a href="{{ url_for('bookings.my_bookings') }}" class="nav-link {{ 'active' if 'bookings' in (request.endpoint or '') }}">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        My Bookings
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{{ url_for('ai.concierge') }}" class="nav-link {{ 'active' if 'ai' in (request.endpoint or '') }}">
+                        <i class="bi bi-robot"></i>
+                        AI Assistant
+                    </a>
+                </li>
+                
+                {% if current_user.is_admin() %}
+                <li class="nav-item mt-3">
+                    <div class="px-3 py-2">
+                        <small class="text-white-50 text-uppercase fw-bold">Administration</small>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.dashboard') }}" class="nav-link {{ 'active' if 'admin' in (request.endpoint or '') }}">
+                        <i class="bi bi-gear-fill"></i>
+                        Admin Panel
+                    </a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+
+            <!-- Sidebar Footer -->
+            <div class="mt-auto p-3 border-top border-secondary">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('auth.logout') }}" class="nav-link text-white-50">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Sign Out
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="nav-link text-white-50">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="canvas-main-content" id="main-content">
+            <!-- Top Navigation Bar -->
+            <nav class="canvas-navbar">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-link text-dark p-0 me-3 d-md-none" id="sidebar-toggle">
+                        <i class="bi bi-list" style="font-size: 1.5rem;"></i>
+                    </button>
+                    <h5 class="mb-0">{% block page_title %}{% endblock %}</h5>
+                </div>
+                
+                <div class="d-flex align-items-center">
+                    <!-- Theme Toggle -->
+                    <button class="btn btn-link p-0 me-3" id="theme-toggle" title="Toggle Dark Mode">
+                        <i class="bi bi-moon-fill" id="theme-icon"></i>
+                    </button>
+                    <span class="top-separator" aria-hidden="true"></span>
+
+                    {% if current_user.is_authenticated %}
+                        {% from '_icons.html' import chat_icon, bell_icon %}
+                        <a class="top-nav-link me-3 position-relative" href="{{ url_for('messages.inbox') }}" title="Messages">
+                            {{ chat_icon() }}
+                            <span id="message-unread-badge-top" class="badge bg-danger ms-1 top-badge" style="display:none;">0</span>
+                        </a>
+                        <span class="top-separator d-none d-md-inline-block" aria-hidden="true"></span>
+                        <a class="top-nav-link me-3 position-relative" href="{{ url_for('notifications.index') }}" title="Notifications">
+                            {{ bell_icon() }}
+                            <span id="notif-unread-badge-top" class="badge bg-danger ms-1 top-badge" style="display:none;">0</span>
+                        </a>
+
+                        <div class="dropdown d-md-none">
+                            <button class="btn btn-link text-dark p-0" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><span class="dropdown-header">{{ current_user.name or current_user.email.split('@')[0] }}</span></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Sign Out</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <main class="canvas-content">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages mb-4">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Canvas Theme Toggle Script -->
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+
+        // Load saved theme or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            themeIcon.className = theme === 'light' ? 'bi bi-moon-fill' : 'bi bi-sun-fill';
+        }
+
+        // Sidebar toggle for mobile
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+            });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

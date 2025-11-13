@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Scheduled Classes{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+  <h4>Your Scheduled Classes</h4>
+  {% if scheduled %}
+    <div class="list-group">
+      {% for b in scheduled %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">Class {{ b.class_name }} — {{ b.resource.title if b.resource else 'Resource' }}</div>
+            <div class="small text-muted">{{ b.start_datetime.strftime('%b %d, %Y %I:%M %p') }} — {{ b.end_datetime.strftime('%I:%M %p') }}</div>
+          </div>
+          <div>
+            <form method="post" action="{{ url_for('bookings.cancel_series', booking_id=b.booking_id) }}" style="display:inline">
+              <button class="btn btn-sm btn-danger" type="submit">Cancel Series</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-secondary">You have not scheduled any classes.</div>
+  {% endif %}
+</div>
+{% endblock %}

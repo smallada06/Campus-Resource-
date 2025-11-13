@@ -1,0 +1,86 @@
+{% extends 'base_canvas.html' %}
+
+{% block title %}Admin Analytics{% endblock %}
+
+{% block page_title %}Analytics{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Bookings per Day (last 30 days)</h6>
+                    <canvas id="bookingsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Top Resources by Bookings</h6>
+                    <canvas id="topResourcesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Average Rating Distribution</h6>
+                    <canvas id="ratingChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="card-title">Resources by Department</h6>
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+fetch('{{ url_for('admin.analytics_data') }}')
+  .then(r => r.json())
+  .then(data => {
+    const bookingsCtx = document.getElementById('bookingsChart').getContext('2d');
+    new Chart(bookingsCtx, {
+      type: 'line',
+      data: { labels: data.bookings.labels, datasets: [{ label: 'Bookings', data: data.bookings.values, borderColor: '#0d6efd', fill: true }]},
+      options: { responsive: true }
+    });
+
+    const topCtx = document.getElementById('topResourcesChart').getContext('2d');
+    new Chart(topCtx, {
+      type: 'bar',
+      data: { labels: data.top_resources.labels, datasets: [{ label: 'Bookings', data: data.top_resources.values, backgroundColor: '#198754' }]},
+      options: { responsive: true }
+    });
+
+    const ratingCtx = document.getElementById('ratingChart').getContext('2d');
+    new Chart(ratingCtx, {
+      type: 'doughnut',
+      data: { labels: data.rating.labels, datasets: [{ data: data.rating.values, backgroundColor: ['#0d6efd','#6f42c1','#198754','#fd7e14','#dc3545'] }]},
+      options: { responsive: true }
+    });
+
+    const deptCtx = document.getElementById('departmentChart').getContext('2d');
+    new Chart(deptCtx, {
+      type: 'pie',
+      data: { labels: data.departments.labels, datasets: [{ data: data.departments.values, backgroundColor: ['#0d6efd','#6f42c1','#198754','#fd7e14'] }]},
+      options: { responsive: true }
+    });
+  });
+</script>
+
+{% endblock %}

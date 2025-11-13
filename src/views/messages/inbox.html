@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Messages</h4>
+  </div>
+
+  <div class="list-group">
+    {% if conversations %}
+      {% for c in conversations %}
+        {% set other = c.counterpart %}
+        <a href="{{ url_for('messages.view', message_id=c.last_message.message_id) }}" class="list-group-item list-group-item-action {% if c.unread_count > 0 %}list-group-item-warning{% endif %}">
+          <div class="d-flex w-100 justify-content-between">
+            <h6 class="mb-1">{{ other.name if other else ('User #' ~ c.counterpart_id) }}</h6>
+            <small>{{ c.last_message.get_formatted_timestamp() }}</small>
+          </div>
+          <p class="mb-1 text-truncate">{{ c.last_message.subject }} — {{ c.last_message.content }}</p>
+          {% if c.unread_count > 0 %}
+            <small class="text-danger">{{ c.unread_count }} unread</small>
+          {% endif %}
+        </a>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-secondary">No conversations yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
